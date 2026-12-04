@@ -313,8 +313,8 @@
       align-items: center;
       gap: 8px;
     }
-    
-.roster-badge button.remove-roster {
+
+    .roster-badge button.remove-roster {
       background: transparent;
       border: none;
       color: #fca5a5;
@@ -325,7 +325,7 @@
     .roster-badge button.remove-roster:hover {
       color: #fff;
     }
-    
+
     .roster-badge span.stat-pill {
       background: rgba(255,255,255,0.1);
       padding: 1px 6px;
@@ -729,31 +729,31 @@
     <div class="vitals-row">
       <div>
         <label>Acolyte Name</label>
-        <input type="text" id="charName" value="Inquisitorial Acolyte" oninput="saveSheet()" style="width:100%;" />
+        <input type="text" id="charName" value="Inquisitorial Acolyte" onchange="saveSheet()" style="width:100%;" />
       </div>
       <div>
         <label>Wounds (Cur / Max)</label>
         <div class="vital-pair">
-          <input type="number" id="woundsCur" value="12" oninput="saveSheet()" />
+          <input type="number" id="woundsCur" value="12" onchange="saveSheet()" />
           <span>/</span>
-          <input type="number" id="woundsMax" value="12" oninput="saveSheet()" />
+          <input type="number" id="woundsMax" value="12" onchange="saveSheet()" />
         </div>
       </div>
       <div>
         <label>Critical Wounds</label>
-        <input type="number" id="critWounds" value="0" min="0" oninput="saveSheet()" style="width:70px;" />
+        <input type="number" id="critWounds" value="0" min="0" onchange="saveSheet()" style="width:70px;" />
       </div>
       <div>
         <label>Fortune / Fate</label>
         <div class="vital-pair">
-          <input type="number" id="fortuneCur" value="3" min="0" oninput="saveSheet()" />
+          <input type="number" id="fortuneCur" value="3" min="0" onchange="saveSheet()" />
           <span>/</span>
-          <input type="number" id="fateMax" value="3" min="0" oninput="saveSheet()" />
+          <input type="number" id="fateMax" value="3" min="0" onchange="saveSheet()" />
         </div>
       </div>
       <div>
         <label>Corruption</label>
-        <input type="number" id="corruption" value="0" min="0" oninput="saveSheet()" style="width:70px;" />
+        <input type="number" id="corruption" value="0" min="0" onchange="saveSheet()" style="width:70px;" />
       </div>
     </div>
 
@@ -943,6 +943,11 @@
   const db = firebase.database();
 
   let currentRoom = "ordo-hereticus";
+  let clientId = localStorage.getItem("im_client_id");
+  if (!clientId) {
+    clientId = "acolyte_" + Math.random().toString(36).substring(2, 10);
+    localStorage.setItem("im_client_id", clientId);
+  }
   let roomRef = null;
   let gmMode = false;
   let rollMode = "normal"; // normal | adv | dis
@@ -1353,8 +1358,7 @@
 
   function syncPresence() {
     if (!roomRef) return;
-    const safeId = (character.name || "acolyte").toLowerCase().replace(/[^a-z0-9]/g, "_");
-    roomRef.child(`roster/${safeId}`).set({
+    roomRef.child(`roster/${clientId}`).set({
       name: character.name,
       woundsCur: character.woundsCur,
       woundsMax: character.woundsMax,
@@ -1362,6 +1366,11 @@
       fortuneCur: character.fortuneCur,
       updatedAt: Date.now()
     });
+  }
+
+  function removeRosterEntry(id) {
+    if (!roomRef) return;
+    roomRef.child(`roster/${id}`).remove();
   }
 
   function pushToFeed(payload) {
@@ -1528,17 +1537,18 @@
 
   function renderRoster(rosterObj) {
     const strip = document.getElementById("rosterStrip");
-    const players = Object.values(rosterObj);
-    if (players.length === 0) {
+    const entries = Object.entries(rosterObj);
+    if (entries.length === 0) {
       strip.innerHTML = "";
       return;
     }
-    strip.innerHTML = players.map(p => `
+    strip.innerHTML = entries.map(([id, p]) => `
       <div class="roster-badge">
         <strong>${escapeHtml(p.name)}</strong>
         <span class="stat-pill">Wounds: ${p.woundsCur}/${p.woundsMax}</span>
         ${p.critWounds > 0 ? `<span class="stat-pill" style="background:#7f1d1d;">Crits: ${p.critWounds}</span>` : ""}
         <span class="stat-pill">Fortune: ${p.fortuneCur}</span>
+        <button class="remove-roster" title="Remove from cell roster" onclick="removeRosterEntry('${id}')">×</button>
       </div>
     `).join("");
   }
