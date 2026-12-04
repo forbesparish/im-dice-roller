@@ -21,6 +21,8 @@
       --crimson: #7f1d1d;
       --crimson-bright: #991b1b;
       --emerald: #1e4d3b;
+      --warp: #4c1d95;
+      --warp-bright: #6d28d9;
       --shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
     }
 
@@ -150,6 +152,15 @@
     }
     button.btn-crimson:hover {
       background: linear-gradient(180deg, #b91c1c 0%, #991b1b 100%);
+    }
+
+    button.btn-warp {
+      background: linear-gradient(180deg, var(--warp-bright) 0%, var(--warp) 100%);
+      border-color: #8b5cf6;
+      color: #fff;
+    }
+    button.btn-warp:hover {
+      background: linear-gradient(180deg, #7c3aed 0%, #5b21b6 100%);
     }
 
     button.btn-parchment {
@@ -312,6 +323,7 @@
       display: flex;
       align-items: center;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
     .roster-badge button.remove-roster {
@@ -433,6 +445,10 @@
       border-left-color: #450a0a;
       background: linear-gradient(90deg, rgba(127, 29, 29, 0.18), rgba(255,255,255,0.6));
     }
+    .roll-card.perils-alert {
+      border-left-color: var(--warp-bright);
+      background: linear-gradient(90deg, rgba(109, 40, 217, 0.15), rgba(255,255,255,0.65));
+    }
     .roll-card.secret-roll {
       background: #231e1b;
       color: var(--parchment);
@@ -499,6 +515,36 @@
     }
     .secret-roll .roll-meta { color: #d6c7b2; }
 
+    .weapon-dmg-banner {
+      margin-top: 6px;
+      padding: 5px 8px;
+      background: rgba(127, 29, 29, 0.12);
+      border: 1px solid var(--crimson);
+      border-radius: 3px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--crimson);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .perils-banner {
+      margin-top: 6px;
+      padding: 6px 9px;
+      background: rgba(76, 29, 149, 0.16);
+      border: 1px solid var(--warp-bright);
+      border-radius: 3px;
+      font-size: 0.88rem;
+      color: #2e1065;
+    }
+    .secret-roll .perils-banner {
+      background: rgba(109, 40, 217, 0.32);
+      color: #ede9fe;
+    }
+
     /* Character Sheet Drawer / Section */
     .char-grid {
       display: grid;
@@ -535,7 +581,7 @@
 
     .vitals-row {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
       gap: 8px;
       margin-bottom: 12px;
       padding: 8px;
@@ -549,13 +595,13 @@
       align-items: center;
       gap: 4px;
     }
-    .vital-pair input { width: 52px; text-align: center; }
+    .vital-pair input { width: 50px; text-align: center; }
 
     .skills-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
       gap: 6px;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
 
     .skill-row {
@@ -595,6 +641,73 @@
       color: var(--crimson);
     }
 
+    /* Armoury & Psychic Section */
+    .armoury-section {
+      border-top: 1px dashed var(--brass);
+      padding-top: 12px;
+      margin-top: 4px;
+    }
+
+    .psychic-bar {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr auto auto;
+      gap: 8px;
+      align-items: end;
+      background: rgba(76, 29, 149, 0.1);
+      border: 1px solid var(--warp);
+      padding: 8px 10px;
+      border-radius: 3px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 860px) {
+      .psychic-bar { grid-template-columns: 1fr 1fr; }
+    }
+
+    .armour-bar {
+      display: grid;
+      grid-template-columns: 2fr 1fr 2fr;
+      gap: 8px;
+      background: rgba(215, 201, 171, 0.45);
+      border: 1px solid var(--brass);
+      padding: 8px;
+      border-radius: 3px;
+      margin-bottom: 10px;
+    }
+
+    @media (max-width: 780px) {
+      .armour-bar { grid-template-columns: 1fr; }
+    }
+
+    .weapons-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .weapon-row {
+      display: grid;
+      grid-template-columns: 2fr 1.1fr 68px 68px 1.6fr auto auto;
+      gap: 6px;
+      align-items: center;
+      background: rgba(255,255,255,0.5);
+      border: 1px solid rgba(140,109,63,0.65);
+      padding: 5px 8px;
+      border-radius: 3px;
+    }
+
+    @media (max-width: 960px) {
+      .weapon-row {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .weapon-row input, .weapon-row select {
+      width: 100%;
+      padding: 3px 6px;
+      font-size: 0.88rem;
+    }
+
     /* Initiative & Damage */
     .init-list {
       display: flex;
@@ -621,6 +734,81 @@
     }
 
     .hidden { display: none !important; }
+
+    /* Mobile Tab Bar (Hidden on Desktop) */
+    .mobile-nav {
+      display: none;
+    }
+
+    @media (max-width: 780px) {
+      header {
+        position: static;
+        padding: 10px 12px;
+      }
+
+      .brand h1 { font-size: 1.05rem; }
+      .brand .subtitle { font-size: 0.7rem; }
+
+      .room-controls {
+        width: 100%;
+        justify-content: space-between;
+      }
+      .room-controls input {
+        flex: 1;
+        min-width: 110px;
+      }
+
+      .container {
+        margin-top: 10px;
+        padding: 0 10px 72px;
+      }
+
+      /* Sticky Bottom Mobile Navigation */
+      .mobile-nav {
+        display: flex;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: #14110f;
+        border-top: 2px solid var(--brass);
+        z-index: 100;
+        padding: 6px;
+        gap: 6px;
+        box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.75);
+      }
+
+      .mobile-nav button {
+        flex: 1;
+        padding: 8px 4px;
+        font-size: 0.72rem;
+        text-align: center;
+      }
+
+      .mobile-nav button.mob-active {
+        background: var(--crimson);
+        border-color: #f87171;
+        color: #fff;
+      }
+
+      /* Hide non-active sections on mobile */
+      .mob-hidden {
+        display: none !important;
+      }
+
+      .skills-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .feed-list {
+        max-height: 62vh;
+      }
+
+      .dice-result {
+        font-size: 1.35rem;
+        padding: 2px 8px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -752,6 +940,14 @@
         </div>
       </div>
       <div>
+        <label>Warp Charge (Cur / WilB)</label>
+        <div class="vital-pair">
+          <input type="number" id="warpCur" value="0" min="0" onchange="saveSheet()" />
+          <span>/</span>
+          <input type="number" id="warpMax" value="3" min="1" onchange="saveSheet()" />
+        </div>
+      </div>
+      <div>
         <label>Corruption</label>
         <input type="number" id="corruption" value="0" min="0" onchange="saveSheet()" style="width:70px;" />
       </div>
@@ -767,6 +963,60 @@
       <button class="btn-sm btn-parchment" onclick="addCustomSkill()">+ Custom Specialisation</button>
     </div>
     <div class="skills-grid" id="skillsGrid"></div>
+
+    <!-- Psychic Mastery & Warp Manifestation Bar -->
+    <div class="armoury-section">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
+        <label style="margin:0; color:var(--warp);">✦ Psychic Mastery & Immaterium Manifestation (Auto-Perils on Doubles / Overcharge)</label>
+        <div style="display:flex; gap:6px;">
+          <button class="btn-sm btn-parchment" onclick="purgeWarpCharge(1)">Purge -1 Warp</button>
+          <button class="btn-sm btn-parchment" onclick="rollPerilsTable()">Manual Perils d100</button>
+        </div>
+      </div>
+
+      <div class="psychic-bar">
+        <div>
+          <label>Psychic Power Name</label>
+          <input type="text" id="powerName" value="Smite / Telekinetic Bolt" style="width:100%;" />
+        </div>
+        <div>
+          <label>Warp Rating (+Charge)</label>
+          <input type="number" id="powerWarpRating" value="2" min="0" max="10" style="width:100%;" />
+        </div>
+        <div>
+          <label>Power Base Dmg (Opt)</label>
+          <input type="number" id="powerDmg" value="6" min="0" style="width:100%;" />
+        </div>
+        <button class="btn-warp" onclick="manifestPsychicPower()">✦ Manifest Power</button>
+      </div>
+    </div>
+
+    <!-- Armoury & Weapons Section -->
+    <div class="armoury-section">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
+        <label style="margin:0; color:var(--crimson);">Armoury & Protection (One-Click Attack + Auto-Damage)</label>
+        <button class="btn-sm btn-parchment" onclick="addWeapon()">+ Add Weapon</button>
+      </div>
+
+      <!-- Worn Armour Bar -->
+      <div class="armour-bar">
+        <div>
+          <label>Worn Armour</label>
+          <input type="text" id="armourName" value="Flak Coat & Heavy Leathers" onchange="saveSheet()" style="width:100%;" />
+        </div>
+        <div>
+          <label>Armour Rating</label>
+          <input type="number" id="armourRating" value="2" min="0" max="20" onchange="saveSheet()" style="width:100%;" />
+        </div>
+        <div>
+          <label>Locations & Traits</label>
+          <input type="text" id="armourNotes" value="Body, Arms, Legs • Subtle" onchange="saveSheet()" style="width:100%;" />
+        </div>
+      </div>
+
+      <!-- Weapons List -->
+      <div id="weaponsList" class="weapons-list"></div>
+    </div>
   </section>
 
   <!-- MAIN 3-COLUMN WORKSPACE -->
@@ -928,6 +1178,14 @@
   </div>
 </div>
 
+<!-- Mobile Bottom Navigation -->
+<nav class="mobile-nav" aria-label="Mobile Navigation">
+  <button id="mobTabRoll" class="mob-active" onclick="setMobileTab('roll')">🎲 Roll & Log</button>
+  <button id="mobTabSheet" onclick="setMobileTab('sheet')">📜 Dossier</button>
+  <button id="mobTabCell" onclick="setMobileTab('cell')">⚜ Cell</button>
+  <button id="mobTabCombat" onclick="setMobileTab('combat')">⚔ Combat</button>
+</nav>
+
 <!-- Firebase SDKs (Compat v10 for clean single-file usage) -->
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -994,6 +1252,24 @@
     { name: "Tech", char: "Int", adv: 0 }
   ];
 
+  const DEFAULT_WEAPONS = [
+    { name: "Laspistol", skill: "Ranged", dmg: 6, pen: 0, traits: "Close, Loud, Reliable" },
+    { name: "Chainsword", skill: "Melee", dmg: 8, pen: 2, traits: "Loud, Rend (2)" }
+  ];
+
+  const PERILS_OF_THE_WARP = [
+    { max: 10, title: "Hoarfrost & Corpse-Chill", desc: "Temperature plummets within 10m; glass frosts over and everyone within Short range suffers -10 to Dexterity tests for 1 round." },
+    { max: 20, title: "Vox-Static & Screaming Spirits", desc: "All vox-beads and auspex units screech with ghostly binharic wails; verbal communication is impossible for 1 round." },
+    { max: 30, title: "Blood-Tears & Nosebleed", desc: "The psyker weeps crimson blood, suffering 1 Wound (ignoring Armour) and Disadvantage on Perception tests until wiped clean." },
+    { max: 40, title: "Gravity Flicker", desc: "Loose objects hover briefly before slamming down; the psyker and anyone within Immediate range must pass a Reflexes test or fall Prone." },
+    { max: 50, title: "Warp-Flame Surge", desc: "Witchfire erupts across the psyker's limbs; they take 1d5 Wounds (ignoring Armour) and any flammable gear catches alight." },
+    { max: 60, title: "Psychic Backlash", desc: "Feedback sears the psyker's mind; they are Stunned for 1 round and lose 1d5 Warp Charge as energy violently vents." },
+    { max: 70, title: "Unbidden Whispers", desc: "Maddening daemonic voices flood nearby minds; all creatures within Medium range must pass a Discipline test or become Frightened." },
+    { max: 80, title: "Veil Tear & Shadow Manifestation", desc: "Shadows twist into grasping claws; the psyker suffers 1 Corruption point and takes 1d10 Wounds ignoring Armour." },
+    { max: 90, title: "Aetheric Detonation", desc: "A shockwave of raw warp-force blasts outward; everyone within Short range takes 1d10+3 Damage and is thrown Prone." },
+    { max: 100, title: "DAEMONIC INCURSION", desc: "The Veil ruptures! The psyker gains 1d5 Corruption points, suffers an immediate Critical Wound, and draws the attention of a Warp entity!" }
+  ];
+
   let character = {
     name: "Inquisitorial Acolyte",
     woundsCur: 12,
@@ -1001,9 +1277,15 @@
     critWounds: 0,
     fortuneCur: 3,
     fateMax: 3,
+    warpCur: 0,
+    warpMax: 3,
     corruption: 0,
+    armourName: "Flak Coat & Heavy Leathers",
+    armourRating: 2,
+    armourNotes: "Body, Arms, Legs • Subtle",
     stats: { WS: 35, BS: 35, Str: 30, Tgh: 35, Ag: 35, Int: 35, Per: 35, Wil: 35, Fel: 30 },
-    skills: JSON.parse(JSON.stringify(DEFAULT_SKILLS))
+    skills: JSON.parse(JSON.stringify(DEFAULT_SKILLS)),
+    weapons: JSON.parse(JSON.stringify(DEFAULT_WEAPONS))
   };
 
   // ==========================================
@@ -1013,7 +1295,14 @@
     const saved = localStorage.getItem("im_acolyte_sheet_v1");
     if (saved) {
       try {
-        character = { ...character, ...JSON.parse(saved) };
+        const parsed = JSON.parse(saved);
+        character = {
+          ...character,
+          ...parsed,
+          warpCur: parsed.warpCur ?? 0,
+          warpMax: parsed.warpMax ?? Math.max(1, Math.floor((parsed.stats?.Wil || 35) / 10)),
+          weapons: Array.isArray(parsed.weapons) ? parsed.weapons : JSON.parse(JSON.stringify(DEFAULT_WEAPONS))
+        };
       } catch (e) { console.error("Sheet parse error", e); }
     }
     document.getElementById("charName").value = character.name;
@@ -1022,7 +1311,12 @@
     document.getElementById("critWounds").value = character.critWounds;
     document.getElementById("fortuneCur").value = character.fortuneCur;
     document.getElementById("fateMax").value = character.fateMax;
+    document.getElementById("warpCur").value = character.warpCur;
+    document.getElementById("warpMax").value = character.warpMax;
     document.getElementById("corruption").value = character.corruption;
+    document.getElementById("armourName").value = character.armourName || "";
+    document.getElementById("armourRating").value = character.armourRating ?? 0;
+    document.getElementById("armourNotes").value = character.armourNotes || "";
     renderSheet();
   }
 
@@ -1033,10 +1327,23 @@
     character.critWounds = parseInt(document.getElementById("critWounds").value) || 0;
     character.fortuneCur = parseInt(document.getElementById("fortuneCur").value) || 0;
     character.fateMax = parseInt(document.getElementById("fateMax").value) || 0;
+    character.warpCur = Math.max(0, parseInt(document.getElementById("warpCur").value) || 0);
+    character.warpMax = Math.max(1, parseInt(document.getElementById("warpMax").value) || 1);
     character.corruption = parseInt(document.getElementById("corruption").value) || 0;
+    character.armourName = document.getElementById("armourName").value;
+    character.armourRating = parseInt(document.getElementById("armourRating").value) || 0;
+    character.armourNotes = document.getElementById("armourNotes").value;
 
     localStorage.setItem("im_acolyte_sheet_v1", JSON.stringify(character));
     syncPresence();
+  }
+
+  function getSkillTotal(skillName) {
+    const sk = character.skills.find(s => s.name.toLowerCase() === skillName.toLowerCase());
+    if (sk) {
+      return (character.stats[sk.char] || 30) + (parseInt(sk.adv) || 0);
+    }
+    return skillName === "Ranged" ? (character.stats.BS || 35) : (character.stats.WS || 35);
   }
 
   function renderSheet() {
@@ -1060,10 +1367,11 @@
     character.skills.forEach((sk, idx) => {
       const base = character.stats[sk.char] || 30;
       const total = base + (parseInt(sk.adv) || 0);
+      const isPsychic = sk.name.toLowerCase().includes("psychic");
       const row = document.createElement("div");
       row.className = "skill-row";
       row.innerHTML = `
-        <button class="btn-parchment skill-roll-btn" onclick="prepRoll('${sk.name} (${sk.char})', ${total}, true)">
+        <button class="btn-parchment skill-roll-btn" onclick="prepRoll('${sk.name} (${sk.char})', ${total}, true, ${isPsychic})">
           ${sk.name} <span style="opacity:0.7;">(${sk.char})</span>
         </button>
         <input type="number" value="${sk.adv}" step="5" title="Skill Advances" onchange="updateSkillAdv(${idx}, this.value)" />
@@ -1071,10 +1379,82 @@
       `;
       skillsGrid.appendChild(row);
     });
+
+    // Render Weapons
+    renderWeapons();
+  }
+
+  function renderWeapons() {
+    const list = document.getElementById("weaponsList");
+    list.innerHTML = "";
+    if (!character.weapons || character.weapons.length === 0) {
+      list.innerHTML = `<div style="font-size:0.84rem; color:var(--ink-muted);">No weapons equipped. Click <strong>+ Add Weapon</strong> above.</div>`;
+      return;
+    }
+
+    character.weapons.forEach((wp, idx) => {
+      const targetVal = getSkillTotal(wp.skill);
+      const row = document.createElement("div");
+      row.className = "weapon-row";
+      row.innerHTML = `
+        <input type="text" value="${escapeHtml(wp.name)}" placeholder="Weapon Name" title="Weapon Name" onchange="updateWeapon(${idx}, 'name', this.value)" />
+        <select title="Attack Skill" onchange="updateWeapon(${idx}, 'skill', this.value)">
+          <option value="Ranged" ${wp.skill === 'Ranged' ? 'selected' : ''}>Ranged (${getSkillTotal('Ranged')})</option>
+          <option value="Melee" ${wp.skill === 'Melee' ? 'selected' : ''}>Melee (${getSkillTotal('Melee')})</option>
+          <option value="Psychic Mastery" ${wp.skill === 'Psychic Mastery' ? 'selected' : ''}>Psychic (${getSkillTotal('Psychic Mastery')})</option>
+        </select>
+        <input type="number" value="${wp.dmg}" title="Base Damage" placeholder="Dmg" onchange="updateWeapon(${idx}, 'dmg', parseInt(this.value)||0)" />
+        <input type="number" value="${wp.pen}" title="Penetration" placeholder="Pen" onchange="updateWeapon(${idx}, 'pen', parseInt(this.value)||0)" />
+        <input type="text" value="${escapeHtml(wp.traits || '')}" placeholder="Traits (e.g. Loud, Rend)" title="Traits" onchange="updateWeapon(${idx}, 'traits', this.value)" />
+        <button class="btn-crimson btn-sm" title="Roll ${wp.skill} (${targetVal}) + Auto Damage" onclick="attackWithWeapon(${idx})">⚔ Attack (${targetVal})</button>
+        <button class="btn-sm" title="Remove Weapon" onclick="removeWeapon(${idx})">×</button>
+      `;
+      list.appendChild(row);
+    });
+  }
+
+  function addWeapon() {
+    character.weapons.push({ name: "Autogun", skill: "Ranged", dmg: 7, pen: 0, traits: "Loud, Rapid Fire" });
+    saveSheet();
+    renderWeapons();
+  }
+
+  function updateWeapon(idx, field, val) {
+    character.weapons[idx][field] = val;
+    saveSheet();
+    renderWeapons();
+  }
+
+  function removeWeapon(idx) {
+    character.weapons.splice(idx, 1);
+    saveSheet();
+    renderWeapons();
+  }
+
+  function attackWithWeapon(idx) {
+    const wp = character.weapons[idx];
+    if (!wp) return;
+    const target = getSkillTotal(wp.skill);
+    const isPsychic = wp.skill === "Psychic Mastery";
+    document.getElementById("testLabel").value = `${wp.name} (${wp.skill})`;
+    document.getElementById("targetInput").value = target;
+
+    executeD100Roll(null, target, false, {
+      weaponName: wp.name,
+      baseDmg: parseInt(wp.dmg) || 0,
+      pen: parseInt(wp.pen) || 0,
+      traits: wp.traits || ""
+    }, isPsychic ? { powerName: wp.name, warpGain: 1 } : null);
+
+    if (window.innerWidth <= 780) setMobileTab("roll");
   }
 
   function updateStat(key, val) {
     character.stats[key] = parseInt(val) || 30;
+    if (key === "Wil") {
+      character.warpMax = Math.max(1, Math.floor(character.stats.Wil / 10));
+      document.getElementById("warpMax").value = character.warpMax;
+    }
     saveSheet();
     renderSheet();
   }
@@ -1086,7 +1466,7 @@
   }
 
   function addCustomSkill() {
-    const name = prompt("Specialisation Name (e.g. Lore: Inquisition or Ranged: Pistols):");
+    const name = prompt("Specialisation Name (e.g. Lore: Inquisition or Psychic Mastery: Telepathy):");
     if (!name) return;
     const charKey = (prompt("Linked Characteristic (WS, BS, Str, Tgh, Ag, Int, Per, Wil, Fel):", "Int") || "Int").trim();
     const validChar = CHARACTERISTICS.find(c => c.key.toLowerCase() === charKey.toLowerCase())?.key || "Int";
@@ -1127,7 +1507,57 @@
   }
 
   // ==========================================
-  // 3. IMPERIUM MALEDICTUM DICE MECHANICS
+  // 3. PSYCHIC MASTERY & PERILS OF THE WARP
+  // ==========================================
+  function lookupPerils(roll) {
+    const entry = PERILS_OF_THE_WARP.find(p => roll <= p.max) || PERILS_OF_THE_WARP[PERILS_OF_THE_WARP.length - 1];
+    return { roll, title: entry.title, desc: entry.desc };
+  }
+
+  function manifestPsychicPower() {
+    const powerName = document.getElementById("powerName").value.trim() || "Psychic Manifestation";
+    const warpGain = Math.max(0, parseInt(document.getElementById("powerWarpRating").value) || 0);
+    const baseDmg = parseInt(document.getElementById("powerDmg").value) || 0;
+    const target = getSkillTotal("Psychic Mastery");
+
+    document.getElementById("testLabel").value = `${powerName} (Psychic Mastery)`;
+    document.getElementById("targetInput").value = target;
+
+    const weaponObj = baseDmg > 0 ? {
+      weaponName: powerName,
+      baseDmg,
+      pen: 0,
+      traits: `Warp Rating ${warpGain}`
+    } : null;
+
+    executeD100Roll(null, target, false, weaponObj, { powerName, warpGain });
+
+    if (window.innerWidth <= 780) setMobileTab("roll");
+  }
+
+  function purgeWarpCharge(amount) {
+    character.warpCur = Math.max(0, (character.warpCur || 0) - amount);
+    document.getElementById("warpCur").value = character.warpCur;
+    saveSheet();
+  }
+
+  function rollPerilsTable() {
+    const roller = document.getElementById("charName").value.trim() || "Acolyte";
+    const roll = rollD100Raw();
+    const peril = lookupPerils(roll);
+    pushToFeed({
+      type: "utility",
+      roller,
+      label: `Perils of the Warp: ${peril.title}`,
+      finalRoll: roll,
+      detail: peril.desc,
+      secret: gmMode && document.getElementById("secretRollCheck").checked,
+      timestamp: Date.now()
+    });
+  }
+
+  // ==========================================
+  // 4. IMPERIUM MALEDICTUM DICE MECHANICS
   // ==========================================
   function setRollMode(mode) {
     rollMode = mode;
@@ -1136,10 +1566,13 @@
     document.getElementById("modeDis").classList.toggle("active-toggle", mode === "dis");
   }
 
-  function prepRoll(label, target, autoRoll = false) {
+  function prepRoll(label, target, autoRoll = false, isPsychic = false) {
     document.getElementById("testLabel").value = label;
     document.getElementById("targetInput").value = target;
-    if (autoRoll) executeD100Roll();
+    if (autoRoll) {
+      executeD100Roll(null, target, false, null, isPsychic ? { powerName: label, warpGain: 1 } : null);
+      if (window.innerWidth <= 780) setMobileTab("roll");
+    }
   }
 
   function rollD100Raw() {
@@ -1202,6 +1635,7 @@
       rawRoll,
       finalRoll,
       swappedNote,
+      isDoubles,
       isSuccess,
       sl,
       critType,
@@ -1209,7 +1643,7 @@
     };
   }
 
-  function executeD100Roll(customLabel = null, customTarget = null, isReroll = false) {
+  function executeD100Roll(customLabel = null, customTarget = null, isReroll = false, weaponData = null, psychicData = null) {
     const roller = customLabel ? customLabel.roller : (document.getElementById("charName").value.trim() || "Acolyte");
     const label = customLabel ? customLabel.label : (document.getElementById("testLabel").value.trim() || "Characteristic Test");
     const baseTarget = customTarget !== null ? customTarget : (parseInt(document.getElementById("targetInput").value) || 30);
@@ -1221,6 +1655,53 @@
     const raw = rollD100Raw();
     const res = evaluateIMRoll(raw, effectiveTarget, rollMode);
     const isSecret = gmMode && document.getElementById("secretRollCheck").checked;
+
+    let weaponSummary = null;
+    if (weaponData) {
+      const totalDmg = res.isSuccess ? (weaponData.baseDmg + Math.max(0, res.sl)) : 0;
+      weaponSummary = {
+        weaponName: weaponData.weaponName,
+        baseDmg: weaponData.baseDmg,
+        pen: weaponData.pen,
+        traits: weaponData.traits,
+        totalDmg
+      };
+
+      document.getElementById("dmgBase").value = weaponData.baseDmg;
+      document.getElementById("dmgSL").value = res.isSuccess ? Math.max(0, res.sl) : 0;
+      document.getElementById("dmgPen").value = weaponData.pen;
+    }
+
+    let perilsSummary = null;
+    if (psychicData && !customLabel) {
+      character.warpCur = (character.warpCur || 0) + (psychicData.warpGain || 0);
+      document.getElementById("warpCur").value = character.warpCur;
+      saveSheet();
+
+      const overcharged = character.warpCur > character.warpMax;
+      if (res.isDoubles || overcharged) {
+        const perilRoll = rollD100Raw();
+        const perilEntry = lookupPerils(perilRoll);
+        perilsSummary = {
+          trigger: res.isDoubles && overcharged
+            ? `Doubles (${res.finalRoll}) + Warp Overcharge (${character.warpCur}/${character.warpMax})`
+            : res.isDoubles
+              ? `Doubles Rolled (${res.finalRoll})`
+              : `Warp Threshold Exceeded (${character.warpCur}/${character.warpMax})`,
+          roll: perilEntry.roll,
+          title: perilEntry.title,
+          desc: perilEntry.desc,
+          warpCur: character.warpCur,
+          warpMax: character.warpMax
+        };
+      } else {
+        perilsSummary = {
+          safe: true,
+          warpCur: character.warpCur,
+          warpMax: character.warpMax
+        };
+      }
+    }
 
     const payload = {
       type: "d100",
@@ -1234,12 +1715,14 @@
       sl: res.sl,
       critType: res.critType,
       hitLocation: res.hitLocation,
+      weapon: weaponSummary,
+      perils: perilsSummary,
       secret: isSecret,
       timestamp: Date.now()
     };
 
     if (!customLabel) {
-      lastPersonalRoll = { roller, label, baseTarget };
+      lastPersonalRoll = { roller, label, baseTarget, weaponData, psychicData };
       document.getElementById("rerollFortuneBtn").classList.remove("hidden");
     }
 
@@ -1255,7 +1738,7 @@
     character.fortuneCur -= 1;
     document.getElementById("fortuneCur").value = character.fortuneCur;
     saveSheet();
-    executeD100Roll(lastPersonalRoll, lastPersonalRoll.baseTarget, true);
+    executeD100Roll(lastPersonalRoll, lastPersonalRoll.baseTarget, true, lastPersonalRoll.weaponData || null, lastPersonalRoll.psychicData || null);
   }
 
   function rollSimpleDie(sides) {
@@ -1315,7 +1798,7 @@
   }
 
   // ==========================================
-  // 4. FIREBASE ROOM SYNC (ROLLS, CLOCKS, INIT)
+  // 5. FIREBASE ROOM SYNC (ROLLS, CLOCKS, INIT)
   // ==========================================
   function joinRoom() {
     const input = document.getElementById("roomInput").value.trim().toLowerCase().replace(/[^a-z0-9-_]/g, "");
@@ -1364,6 +1847,9 @@
       woundsMax: character.woundsMax,
       critWounds: character.critWounds,
       fortuneCur: character.fortuneCur,
+      warpCur: character.warpCur || 0,
+      warpMax: character.warpMax || 3,
+      armourRating: character.armourRating || 0,
       updatedAt: Date.now()
     });
   }
@@ -1407,6 +1893,7 @@
 
       let cardClass = "roll-card";
       if (item.secret) cardClass += " secret-roll";
+      else if (item.perils && !item.perils.safe) cardClass += " perils-alert";
       else if (item.type === "d100") {
         if (item.critType === "CRITICAL SUCCESS") cardClass += " crit-success";
         else if (item.critType === "FUMBLE") cardClass += " crit-failure";
@@ -1416,6 +1903,8 @@
 
       let outcomeHtml = "";
       let metaHtml = "";
+      let weaponBannerHtml = "";
+      let perilsBannerHtml = "";
 
       if (item.type === "d100") {
         const slFormatted = item.sl >= 0 ? `+${item.sl} SL` : `${item.sl} SL`;
@@ -1427,6 +1916,32 @@
           <span>Hit Location: <strong>${item.hitLocation}</strong></span>
           ${item.swappedNote ? `<span>${item.swappedNote}</span>` : ""}
         `;
+
+        if (item.weapon && item.isSuccess) {
+          weaponBannerHtml = `
+            <div class="weapon-dmg-banner">
+              <span>⚔ ${escapeHtml(item.weapon.weaponName)}: <strong>${item.weapon.totalDmg} Dmg</strong> (${item.weapon.baseDmg} + ${Math.max(0, item.sl)} SL) • Pen ${item.weapon.pen}</span>
+              ${item.weapon.traits ? `<span style="font-weight:400; font-size:0.8rem;">${escapeHtml(item.weapon.traits)}</span>` : ""}
+            </div>
+          `;
+        }
+
+        if (item.perils) {
+          if (item.perils.safe) {
+            perilsBannerHtml = `
+              <div class="perils-banner" style="padding:3px 8px; font-size:0.82rem;">
+                ✦ <strong>Warp Charge:</strong> ${item.perils.warpCur} / ${item.perils.warpMax} (Veil Stable)
+              </div>
+            `;
+          } else {
+            perilsBannerHtml = `
+              <div class="perils-banner">
+                <div><strong>⚠ PERILS OF THE WARP [${item.perils.roll}]: ${escapeHtml(item.perils.title)}</strong></div>
+                <div style="font-size:0.82rem; margin-top:2px;">Trigger: ${escapeHtml(item.perils.trigger)} • ${escapeHtml(item.perils.desc)}</div>
+              </div>
+            `;
+          }
+        }
       } else {
         outcomeHtml = `<span class="outcome-badge neutral">${item.detail || "Result"}</span>`;
       }
@@ -1448,6 +1963,8 @@
           ${outcomeHtml}
         </div>
         <div class="roll-meta">${metaHtml}</div>
+        ${weaponBannerHtml}
+        ${perilsBannerHtml}
         ${secretBanner}
       `;
       feedList.appendChild(card);
@@ -1455,7 +1972,7 @@
   }
 
   // ==========================================
-  // 5. SHARED TRACKERS (SUPERIORITY, CLOCKS, INIT)
+  // 6. SHARED TRACKERS (SUPERIORITY, CLOCKS, INIT)
   // ==========================================
   function adjustSuperiority(delta) {
     if (!roomRef) return;
@@ -1547,7 +2064,9 @@
         <strong>${escapeHtml(p.name)}</strong>
         <span class="stat-pill">Wounds: ${p.woundsCur}/${p.woundsMax}</span>
         ${p.critWounds > 0 ? `<span class="stat-pill" style="background:#7f1d1d;">Crits: ${p.critWounds}</span>` : ""}
+        <span class="stat-pill">Armour: ${p.armourRating ?? 0}</span>
         <span class="stat-pill">Fortune: ${p.fortuneCur}</span>
+        ${(p.warpCur || 0) > 0 ? `<span class="stat-pill" style="background:#4c1d95;">Warp: ${p.warpCur}/${p.warpMax || 3}</span>` : ""}
         <button class="remove-roster" title="Remove from cell roster" onclick="removeRosterEntry('${id}')">×</button>
       </div>
     `).join("");
@@ -1612,7 +2131,7 @@
   }
 
   // ==========================================
-  // 6. GM MODE & HELPERS
+  // 7. GM MODE & MOBILE TABS
   // ==========================================
   function toggleGmMode() {
     gmMode = !gmMode;
@@ -1635,6 +2154,36 @@
     executeD100Roll({ roller: name, label: "NPC Action Test" }, target, false);
   }
 
+  function setMobileTab(tab) {
+    const commandPanel = document.querySelector(".container > section.panel");
+    const dossierPanel = document.getElementById("dossierPanel");
+    const colLeft = document.querySelector(".col-left");
+    const colCenter = document.querySelector(".col-center");
+    const colRight = document.querySelector(".col-right");
+
+    [commandPanel, dossierPanel, colLeft, colCenter, colRight].forEach(el => {
+      if (el) el.classList.add("mob-hidden");
+    });
+
+    document.querySelectorAll(".mobile-nav button").forEach(b => b.classList.remove("mob-active"));
+
+    if (tab === "roll") {
+      colLeft.classList.remove("mob-hidden");
+      colCenter.classList.remove("mob-hidden");
+      document.getElementById("mobTabRoll").classList.add("mob-active");
+    } else if (tab === "sheet") {
+      dossierPanel.classList.remove("hidden", "mob-hidden");
+      document.getElementById("mobTabSheet").classList.add("mob-active");
+    } else if (tab === "cell") {
+      commandPanel.classList.remove("mob-hidden");
+      document.getElementById("mobTabCell").classList.add("mob-active");
+    } else if (tab === "combat") {
+      colRight.classList.remove("mob-hidden");
+      document.getElementById("mobTabCombat").classList.add("mob-active");
+    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
   function escapeHtml(str) {
     return String(str || "")
       .replace(/&/g, "&amp;")
@@ -1646,6 +2195,7 @@
   // Initialize on load
   loadSheet();
   joinRoom();
+  setMobileTab("roll");
 </script>
 </body>
 </html>
