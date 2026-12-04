@@ -3,276 +3,1627 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Imperium Maledictum — Multiplayer Table</title>
+  <title>Imperium Maledictum • Ordo Hereticus Vox-Terminal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Crimson+Text:ital,wght@0,400;0,600;0,700;1,400&family=Share+Tech+Mono&display=swap" rel="stylesheet">
   <style>
+    :root {
+      --bg-obsidian: #110f0d;
+      --bg-iron: #1c1916;
+      --parchment: #e7dec8;
+      --parchment-dark: #d7c9ab;
+      --parchment-deep: #c5b38e;
+      --ink: #1b1714;
+      --ink-muted: #4b4137;
+      --brass: #8c6d3f;
+      --brass-bright: #b89154;
+      --crimson: #7f1d1d;
+      --crimson-bright: #991b1b;
+      --emerald: #1e4d3b;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
+    }
+
     * { box-sizing: border-box; }
+
     body {
-      font-family: system-ui, -apple-system, sans-serif;
-      background: #111114;
-      color: #e4e4e7;
       margin: 0;
-      padding: 1.5rem;
+      padding: 0;
+      background-color: var(--bg-obsidian);
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(140, 109, 63, 0.14), transparent 65%),
+        repeating-linear-gradient(0deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 1px, transparent 1px, transparent 3px);
+      color: var(--ink);
+      font-family: 'Crimson Text', Georgia, serif;
+      font-size: 16px;
+      line-height: 1.4;
+    }
+
+    h1, h2, h3, .gothic {
+      font-family: 'Cinzel', Georgia, serif;
+      letter-spacing: 0.04em;
+      margin: 0;
+    }
+
+    .mono { font-family: 'Share Tech Mono', monospace; }
+
+    /* Top Header & Room Bar */
+    header {
+      background: linear-gradient(180deg, #1b1714 0%, #120f0d 100%);
+      border-bottom: 2px solid var(--brass);
+      padding: 12px 20px;
+      color: var(--parchment);
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .header-inner {
+      max-width: 1440px;
+      margin: 0 auto;
       display: flex;
-      justify-content: center;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
     }
-    .layout {
-      display: grid;
-      grid-template-columns: 1fr 1.2fr;
-      gap: 1.5rem;
-      max-width: 900px;
-      width: 100%;
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
     }
-    @media (max-width: 720px) { .layout { grid-template-columns: 1fr; } }
+
+    .brand svg {
+      width: 34px;
+      height: 34px;
+      fill: var(--brass-bright);
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 1.25rem;
+      color: var(--parchment);
+      text-transform: uppercase;
+    }
+
+    .brand .subtitle {
+      font-size: 0.8rem;
+      color: var(--brass-bright);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .room-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .room-controls input {
+      background: #231f1b;
+      border: 1px solid var(--brass);
+      color: var(--parchment);
+      padding: 6px 10px;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.9rem;
+      border-radius: 3px;
+      width: 145px;
+    }
+
+    .status-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #dc2626;
+      margin-right: 5px;
+    }
+    .status-dot.connected { background: #16a34a; box-shadow: 0 0 8px #16a34a; }
+
+    /* Buttons */
+    button {
+      font-family: 'Cinzel', Georgia, serif;
+      font-weight: 700;
+      font-size: 0.82rem;
+      letter-spacing: 0.05em;
+      padding: 6px 12px;
+      border-radius: 3px;
+      cursor: pointer;
+      border: 1px solid var(--brass);
+      background: linear-gradient(180deg, #2d2620 0%, #1e1915 100%);
+      color: var(--parchment);
+      transition: all 0.15s ease;
+    }
+
+    button:hover {
+      border-color: var(--brass-bright);
+      background: linear-gradient(180deg, #3b322a 0%, #26201b 100%);
+    }
+
+    button.btn-crimson {
+      background: linear-gradient(180deg, var(--crimson-bright) 0%, var(--crimson) 100%);
+      border-color: #b91c1c;
+      color: #fff;
+    }
+    button.btn-crimson:hover {
+      background: linear-gradient(180deg, #b91c1c 0%, #991b1b 100%);
+    }
+
+    button.btn-parchment {
+      background: var(--parchment-dark);
+      color: var(--ink);
+      border-color: var(--brass);
+    }
+    button.btn-parchment:hover {
+      background: var(--parchment-deep);
+    }
+
+    button.btn-sm {
+      padding: 3px 8px;
+      font-size: 0.74rem;
+    }
+
+    button.active-toggle {
+      background: var(--crimson);
+      border-color: #f87171;
+      color: #fff;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1440px;
+      margin: 16px auto;
+      padding: 0 16px 40px;
+    }
+
+    /* Parchment Panel Styling */
     .panel {
-      background: #1b1b20;
-      border: 1px solid #32323a;
-      border-radius: 12px;
-      padding: 1.25rem;
+      background-color: var(--parchment);
+      background-image:
+        radial-gradient(ellipse at top left, rgba(255,255,255,0.35), transparent 60%),
+        radial-gradient(ellipse at bottom right, rgba(139, 108, 66, 0.22), transparent 65%);
+      border: 2px solid var(--brass);
+      border-radius: 4px;
+      box-shadow: var(--shadow), inset 0 0 24px rgba(110, 82, 44, 0.25);
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      position: relative;
     }
+
     .panel-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 1rem;
+      border-bottom: 1px solid var(--brass);
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+      gap: 8px;
+      flex-wrap: wrap;
     }
-    h1, h2 {
-      font-size: 1.1rem;
-      color: #d4af37;
-      margin: 0;
+
+    .panel-header h2 {
+      font-size: 1rem;
+      color: var(--crimson);
       text-transform: uppercase;
-      letter-spacing: 1px;
-    }
-    h1 { margin-bottom: 1rem; }
-    label { display: block; font-size: 0.8rem; margin-bottom: 0.3rem; color: #a1a1aa; }
-    input, select, button {
-      width: 100%;
-      padding: 0.65rem;
-      margin-bottom: 0.9rem;
-      border-radius: 8px;
-      border: 1px solid #3f3f46;
-      background: #27272a;
-      color: #fff;
-      font-size: 0.95rem;
-    }
-    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
-    button.roll-btn {
-      background: #991b1b;
-      border-color: #b91c1c;
-      font-weight: bold;
-      cursor: pointer;
-      margin-bottom: 0;
-    }
-    button.roll-btn:hover { background: #b91c1c; }
-    button.clear-btn {
-      width: auto;
-      padding: 0.35rem 0.65rem;
-      margin: 0;
-      font-size: 0.75rem;
-      background: #27272a;
-      border-color: #3f3f46;
-      color: #a1a1aa;
-      cursor: pointer;
-    }
-    button.clear-btn:hover { color: #fff; border-color: #71717a; }
-    .feed {
-      max-height: 520px;
-      overflow-y: auto;
       display: flex;
-      flex-direction: column;
-      gap: 0.75rem;
+      align-items: center;
+      gap: 8px;
     }
-    .entry {
-      background: #141418;
-      border: 1px solid #2b2b33;
-      border-left: 4px solid #52525b;
-      border-radius: 8px;
-      padding: 0.75rem 0.9rem;
+
+    /* Command Bar (Shared Room State) */
+    .command-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
     }
-    .entry.pass { border-left-color: #4ade80; }
-    .entry.fail { border-left-color: #f87171; }
-    .entry.crit { border-left-color: #facc15; }
-    .entry-header {
+
+    .tracker-box {
+      background: rgba(215, 201, 171, 0.65);
+      border: 1px solid var(--brass);
+      border-radius: 3px;
+      padding: 10px 12px;
+    }
+
+    .tracker-title {
+      font-family: 'Cinzel', serif;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-bottom: 6px;
       display: flex;
       justify-content: space-between;
-      font-size: 0.85rem;
-      color: #a1a1aa;
-      margin-bottom: 0.25rem;
+      align-items: center;
     }
-    .char-name { color: #f4f4f5; font-weight: 700; }
-    .outcome { font-size: 1.1rem; font-weight: 800; }
-    .crit-text { color: #facc15; }
-    .pass-text { color: #4ade80; }
-    .fail-text { color: #f87171; }
-    .details { font-size: 0.88rem; color: #d4d4d8; margin-top: 0.2rem; }
+
+    .big-counter {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .counter-val {
+      font-family: 'Cinzel', serif;
+      font-size: 1.65rem;
+      font-weight: 900;
+      color: var(--crimson);
+      min-width: 60px;
+      text-align: center;
+    }
+
+    /* Clocks */
+    .clock-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .clock-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(255, 255, 255, 0.35);
+      border: 1px solid rgba(140, 109, 63, 0.5);
+      padding: 4px 8px;
+      border-radius: 3px;
+      font-size: 0.9rem;
+    }
+
+    .clock-pips {
+      display: flex;
+      gap: 3px;
+      cursor: pointer;
+    }
+
+    .pip {
+      width: 13px;
+      height: 13px;
+      border: 1px solid var(--ink);
+      background: transparent;
+      border-radius: 2px;
+    }
+    .pip.filled {
+      background: var(--crimson);
+      border-color: var(--crimson);
+    }
+
+    /* Roster Strip */
+    .roster-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--brass);
+    }
+
+    .roster-badge {
+      background: var(--bg-iron);
+      color: var(--parchment);
+      border: 1px solid var(--brass);
+      border-radius: 3px;
+      padding: 4px 10px;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .roster-badge span.stat-pill {
+      background: rgba(255,255,255,0.1);
+      padding: 1px 6px;
+      border-radius: 2px;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.78rem;
+    }
+
+    /* 3-Column Workspace */
+    .workspace {
+      display: grid;
+      grid-template-columns: 360px 1fr 330px;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 1150px) {
+      .workspace { grid-template-columns: 1fr 1fr; }
+      .col-right { grid-column: 1 / -1; }
+    }
+
+    @media (max-width: 780px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+
+    /* Inputs & Selects */
+    input[type="text"], input[type="number"], select {
+      background: rgba(255, 255, 255, 0.65);
+      border: 1px solid var(--brass);
+      color: var(--ink);
+      padding: 5px 8px;
+      border-radius: 3px;
+      font-family: 'Crimson Text', serif;
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    input[type="number"] {
+      font-family: 'Share Tech Mono', monospace;
+    }
+
+    label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    /* Roller Console */
+    .roller-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .roll-mode-bar {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .roll-mode-bar button {
+      flex: 1;
+    }
+
+    .quick-dice-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--brass);
+    }
+
+    .quick-dice-row button { flex: 1; }
+
+    /* Feed */
+    .feed-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 760px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .roll-card {
+      background: rgba(255, 255, 255, 0.55);
+      border: 1px solid var(--brass);
+      border-left: 5px solid var(--brass);
+      border-radius: 3px;
+      padding: 10px 12px;
+      position: relative;
+    }
+
+    .roll-card.success { border-left-color: var(--emerald); }
+    .roll-card.failure { border-left-color: var(--crimson); }
+    .roll-card.crit-success {
+      border-left-color: #b45309;
+      background: linear-gradient(90deg, rgba(245, 158, 11, 0.16), rgba(255,255,255,0.6));
+    }
+    .roll-card.crit-failure {
+      border-left-color: #450a0a;
+      background: linear-gradient(90deg, rgba(127, 29, 29, 0.18), rgba(255,255,255,0.6));
+    }
+    .roll-card.secret-roll {
+      background: #231e1b;
+      color: var(--parchment);
+      border-color: #991b1b;
+    }
+
+    .roll-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 4px;
+    }
+
+    .roller-name {
+      font-family: 'Cinzel', serif;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .roll-time {
+      font-size: 0.78rem;
+      opacity: 0.75;
+      font-family: 'Share Tech Mono', monospace;
+    }
+
+    .roll-main {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 6px 0;
+    }
+
+    .dice-result {
+      font-family: 'Cinzel', serif;
+      font-size: 1.65rem;
+      font-weight: 900;
+      padding: 2px 10px;
+      background: var(--bg-iron);
+      color: var(--parchment);
+      border: 1px solid var(--brass);
+      border-radius: 3px;
+    }
+
+    .outcome-badge {
+      font-family: 'Cinzel', serif;
+      font-weight: 700;
+      font-size: 0.9rem;
+      padding: 3px 8px;
+      border-radius: 3px;
+      text-transform: uppercase;
+    }
+    .outcome-badge.success { background: #d1fae5; color: #065f46; border: 1px solid #059669; }
+    .outcome-badge.failure { background: #fee2e2; color: #7f1d1d; border: 1px solid #dc2626; }
+    .outcome-badge.neutral { background: var(--parchment-dark); color: var(--ink); border: 1px solid var(--brass); }
+
+    .roll-meta {
+      font-size: 0.85rem;
+      color: var(--ink-muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    .secret-roll .roll-meta { color: #d6c7b2; }
+
+    /* Character Sheet Drawer / Section */
+    .char-grid {
+      display: grid;
+      grid-template-columns: repeat(9, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 900px) {
+      .char-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .stat-box {
+      background: rgba(255,255,255,0.5);
+      border: 1px solid var(--brass);
+      border-radius: 3px;
+      padding: 6px 4px;
+      text-align: center;
+    }
+
+    .stat-box button {
+      width: 100%;
+      padding: 3px 2px;
+      font-size: 0.75rem;
+      margin-bottom: 4px;
+    }
+
+    .stat-box input {
+      width: 100%;
+      text-align: center;
+      padding: 3px;
+      font-size: 1rem;
+    }
+
+    .vitals-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+      padding: 8px;
+      background: rgba(215, 201, 171, 0.55);
+      border: 1px solid var(--brass);
+      border-radius: 3px;
+    }
+
+    .vital-pair {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .vital-pair input { width: 52px; text-align: center; }
+
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .skill-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(255,255,255,0.45);
+      border: 1px solid rgba(140,109,63,0.55);
+      padding: 4px 6px;
+      border-radius: 3px;
+      gap: 4px;
+    }
+
+    .skill-row button.skill-roll-btn {
+      flex: 1;
+      text-align: left;
+      padding: 3px 6px;
+      font-size: 0.74rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .skill-row input {
+      width: 44px;
+      padding: 2px 4px;
+      text-align: center;
+      font-size: 0.85rem;
+    }
+
+    .skill-total {
+      font-family: 'Share Tech Mono', monospace;
+      font-weight: 700;
+      font-size: 0.85rem;
+      min-width: 26px;
+      text-align: right;
+      color: var(--crimson);
+    }
+
+    /* Initiative & Damage */
+    .init-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-top: 8px;
+    }
+
+    .init-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px 8px;
+      background: rgba(255,255,255,0.5);
+      border: 1px solid var(--brass);
+      border-radius: 3px;
+      font-size: 0.9rem;
+    }
+
+    .init-row.active-turn {
+      background: #fef3c7;
+      border: 2px solid var(--crimson);
+      font-weight: 700;
+    }
+
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
-  <div class="layout">
-    <!-- Left Panel: Controls -->
-    <div class="panel">
-      <h1>Imperium Maledictum - Ordo Hereticus</h1>
-      <div class="row">
-        <div>
-          <label for="room">Table / Room Code</label>
-          <input type="text" id="room" value="inquisition-01" />
-        </div>
-        <div>
-          <label for="player">Character Name</label>
-          <input type="text" id="player" placeholder="e.g. Interrogator Vance" />
-        </div>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <!-- Procedural Inquisition Rosette & Skull SVG -->
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <path d="M26 4h12v10h10v12h12v12H48v12H38v10H26V50H16V38H4V26h12V14h10V4zm6 14c-7.7 0-14 6.3-14 14 0 5.3 3 9.9 7.4 12.2L26 50h12l.6-5.8C43 41.9 46 37.3 46 32c0-7.7-6.3-14-14-14zm-5 11a3 3 0 110 6 3 3 0 010-6zm10 0a3 3 0 110 6 3 3 0 010-6zm-7 11h4v5h-4v-5z"/>
+      </svg>
+      <div>
+        <h1>Imperium Maledictum</h1>
+        <div class="subtitle">Ordo Hereticus • Encrypted Vox-Cogitator</div>
       </div>
-
-      <label for="testName">Skill / Test Label (Optional)</label>
-      <input type="text" id="testName" placeholder="e.g. Ranged (Las), Awareness, Lore" />
-
-      <div class="row">
-        <div>
-          <label for="target">Target Number</label>
-          <input type="number" id="target" value="45" min="1" max="150" />
-        </div>
-        <div>
-          <label for="mode">Modifier</label>
-          <select id="mode">
-            <option value="normal">Normal</option>
-            <option value="adv">Advantage (Lowest)</option>
-            <option value="dis">Disadvantage (Highest)</option>
-          </select>
-        </div>
-      </div>
-
-      <button class="roll-btn" onclick="rollAndBroadcast()">ROLL D100 TO TABLE</button>
     </div>
 
-    <!-- Right Panel: Live Roll Feed -->
-    <div class="panel">
-      <div class="panel-header">
-        <h2>Live Table Feed</h2>
-        <button class="clear-btn" onclick="clearFeed()">Clear Feed</button>
-      </div>
-      <div class="feed" id="feed">Connecting to table...</div>
+    <div class="room-controls">
+      <span style="font-size:0.82rem; color:#d6c7b2;">
+        <span id="connDot" class="status-dot"></span><span id="connText">Disconnected</span>
+      </span>
+      <input type="text" id="roomInput" placeholder="Cell Code (e.g. ordo-1)" value="ordo-hereticus" />
+      <button class="btn-crimson" onclick="joinRoom()">Link Vox</button>
+      <button id="gmToggleBtn" onclick="toggleGmMode()">GM Screen: OFF</button>
+      <button onclick="toggleDossier()">Acolyte Dossier</button>
     </div>
   </div>
+</header>
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-    import { getDatabase, ref, push, onValue, query, limitToLast, remove } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+<div class="container">
 
-    const DB_URL = "https://im-dice-roller-default-rtdb.europe-west1.firebasedatabase.app/";
+  <!-- SHARED TABLE COMMAND BAR -->
+  <section class="panel">
+    <div class="panel-header">
+      <h2><span>⚜</span> Cell Command & Investigation Status</h2>
+      <div style="font-size:0.85rem; color:var(--ink-muted);">
+        Active Cell: <strong class="mono" id="activeRoomLabel">ordo-hereticus</strong>
+      </div>
+    </div>
 
-    const app = initializeApp({ databaseURL: DB_URL });
-    const db = getDatabase(app);
+    <div class="command-grid">
+      <!-- Party Superiority -->
+      <div class="tracker-box">
+        <div class="tracker-title">
+          <span>Party Superiority</span>
+          <label style="display:inline-flex; align-items:center; gap:4px; margin:0; cursor:pointer;">
+            <input type="checkbox" id="applySupCheck" /> Auto-Add (+10/pt)
+          </label>
+        </div>
+        <div class="big-counter">
+          <button class="btn-parchment" onclick="adjustSuperiority(-1)">-1</button>
+          <div class="counter-val" id="superiorityVal">0</div>
+          <button class="btn-parchment" onclick="adjustSuperiority(1)">+1</button>
+        </div>
+        <div style="font-size:0.8rem; color:var(--ink-muted); text-align:center; margin-top:4px;">
+          Current Combat Bonus: <strong id="supBonusText">+0</strong>
+        </div>
+      </div>
 
-    const roomInput = document.getElementById("room");
-    const playerInput = document.getElementById("player");
-    const feedEl = document.getElementById("feed");
+      <!-- 72-Hour Investigation Countdown -->
+      <div class="tracker-box">
+        <div class="tracker-title">
+          <span>Investigation Countdown</span>
+          <button class="btn-sm btn-parchment" onclick="resetCountdown()">Reset 72h</button>
+        </div>
+        <div class="big-counter">
+          <button class="btn-sm btn-parchment" onclick="adjustCountdown(-4)">-4h</button>
+          <button class="btn-sm btn-parchment" onclick="adjustCountdown(-1)">-1h</button>
+          <div class="counter-val mono" id="countdownVal" style="font-size:1.45rem;">72h 00m</div>
+          <button class="btn-sm btn-parchment" onclick="adjustCountdown(1)">+1h</button>
+        </div>
+        <div style="font-size:0.8rem; color:var(--ink-muted); text-align:center; margin-top:4px;">
+          Hive Curfew & Ritual Window
+        </div>
+      </div>
 
-    playerInput.value = localStorage.getItem("im_player") || "";
-    roomInput.value = localStorage.getItem("im_room") || "inquisition-01";
+      <!-- Segmented Progress Clocks -->
+      <div class="tracker-box">
+        <div class="tracker-title">
+          <span>Threat & Investigation Clocks</span>
+          <button class="btn-sm btn-parchment" onclick="addClockPrompt()">+ Clock</button>
+        </div>
+        <div id="clocksContainer" class="clock-list">
+          <div style="font-size:0.82rem; color:var(--ink-muted);">No active clocks. Click + Clock to track suspicion or leads.</div>
+        </div>
+      </div>
+    </div>
 
-    let unsubscribe = null;
+    <!-- Active Acolyte Roster -->
+    <div id="rosterStrip" class="roster-strip"></div>
+  </section>
 
-    function getRoomCode() {
-      return (roomInput.value.trim() || "default").toLowerCase().replace(/[^a-z0-9-_]/g, "");
-    }
+  <!-- COLLAPSIBLE ACOLYTE DOSSIER (CHARACTER SHEET) -->
+  <section id="dossierPanel" class="panel">
+    <div class="panel-header">
+      <h2><span>📜</span> Acolyte Dossier (Saved Locally)</h2>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button class="btn-sm btn-parchment" onclick="exportCharacter()">Export JSON</button>
+        <button class="btn-sm btn-parchment" onclick="document.getElementById('importFile').click()">Import JSON</button>
+        <input type="file" id="importFile" class="hidden" accept=".json" onchange="importCharacter(event)" />
+        <button class="btn-sm" onclick="toggleDossier()">Collapse</button>
+      </div>
+    </div>
 
-    function connectRoom() {
-      const roomCode = getRoomCode();
-      localStorage.setItem("im_room", roomCode);
-      if (unsubscribe) unsubscribe();
+    <!-- Identity & Vitals -->
+    <div class="vitals-row">
+      <div>
+        <label>Acolyte Name</label>
+        <input type="text" id="charName" value="Inquisitorial Acolyte" oninput="saveSheet()" style="width:100%;" />
+      </div>
+      <div>
+        <label>Wounds (Cur / Max)</label>
+        <div class="vital-pair">
+          <input type="number" id="woundsCur" value="12" oninput="saveSheet()" />
+          <span>/</span>
+          <input type="number" id="woundsMax" value="12" oninput="saveSheet()" />
+        </div>
+      </div>
+      <div>
+        <label>Critical Wounds</label>
+        <input type="number" id="critWounds" value="0" min="0" oninput="saveSheet()" style="width:70px;" />
+      </div>
+      <div>
+        <label>Fortune / Fate</label>
+        <div class="vital-pair">
+          <input type="number" id="fortuneCur" value="3" min="0" oninput="saveSheet()" />
+          <span>/</span>
+          <input type="number" id="fateMax" value="3" min="0" oninput="saveSheet()" />
+        </div>
+      </div>
+      <div>
+        <label>Corruption</label>
+        <input type="number" id="corruption" value="0" min="0" oninput="saveSheet()" style="width:70px;" />
+      </div>
+    </div>
 
-      const roomRef = query(ref(db, `rooms/${roomCode}/rolls`), limitToLast(25));
-      unsubscribe = onValue(roomRef, (snapshot) => {
-        const data = snapshot.val();
-        if (!data) {
-          feedEl.innerHTML = `<div class="details">No rolls in <strong>${roomCode}</strong> yet. Make the first roll!</div>`;
-          return;
-        }
-        const items = Object.values(data).reverse();
-        feedEl.innerHTML = items.map(r => `
-          <div class="entry ${r.css}">
-            <div class="entry-header">
-              <span><span class="char-name">${escapeHtml(r.player)}</span> ${r.testName ? `• ${escapeHtml(r.testName)}` : ""}</span>
-              <span>${r.time}</span>
-            </div>
-            <div class="outcome ${r.css}-text">${r.label} (${r.slText})</div>
-            <div class="details">${r.detail} vs Target <strong>${r.target}</strong>${r.loc ? ` • Hit: <strong>${r.loc}</strong>` : ""}</div>
+    <!-- 9 Characteristics -->
+    <label style="margin-bottom:6px;">Characteristics (Click Header to Roll Test)</label>
+    <div class="char-grid" id="charGrid"></div>
+
+    <!-- Skills Grid -->
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+      <label style="margin:0;">Skills & Specialisations (Base + Advances = Target)</label>
+      <button class="btn-sm btn-parchment" onclick="addCustomSkill()">+ Custom Specialisation</button>
+    </div>
+    <div class="skills-grid" id="skillsGrid"></div>
+  </section>
+
+  <!-- MAIN 3-COLUMN WORKSPACE -->
+  <div class="workspace">
+
+    <!-- LEFT COLUMN: D100 TEST CONSOLE & DAMAGE CALCULATOR -->
+    <div class="col-left">
+      <section class="panel">
+        <div class="panel-header">
+          <h2><span>🎲</span> Test Cogitator</h2>
+        </div>
+
+        <div class="roller-grid">
+          <div>
+            <label>Test Label</label>
+            <input type="text" id="testLabel" value="Awareness (Per)" style="width:100%;" />
           </div>
-        `).join("");
-      }, (error) => {
-        feedEl.innerHTML = `<div class="details" style="color:#f87171;">Database error: ${error.message}. Check your Realtime Database Rules.</div>`;
+          <div>
+            <label>Base Target</label>
+            <input type="number" id="targetInput" value="35" min="1" max="150" style="width:100%;" />
+          </div>
+        </div>
+
+        <div class="roller-grid">
+          <div>
+            <label>Difficulty</label>
+            <select id="difficultySelect" style="width:100%;">
+              <option value="40">Very Easy (+40)</option>
+              <option value="20">Routine (+20)</option>
+              <option value="10">Easy (+10)</option>
+              <option value="0" selected>Challenging (+0)</option>
+              <option value="-10">Difficult (-10)</option>
+              <option value="-20">Hard (-20)</option>
+              <option value="-30">Very Hard (-30)</option>
+            </select>
+          </div>
+          <div>
+            <label>Situational Mod</label>
+            <input type="number" id="miscModInput" value="0" step="5" style="width:100%;" />
+          </div>
+        </div>
+
+        <label>Advantage / Disadvantage (Swaps Tens & Units)</label>
+        <div class="roll-mode-bar">
+          <button id="modeNormal" class="active-toggle" onclick="setRollMode('normal')">Normal</button>
+          <button id="modeAdv" onclick="setRollMode('adv')">Advantage</button>
+          <button id="modeDis" onclick="setRollMode('dis')">Disadvantage</button>
+        </div>
+
+        <div id="gmSecretRow" class="hidden" style="margin-bottom:10px; background:#231e1b; color:#e7dec8; padding:6px 10px; border-radius:3px; border:1px solid #991b1b;">
+          <label style="color:#fca5a5; margin:0; display:flex; align-items:center; gap:6px; cursor:pointer;">
+            <input type="checkbox" id="secretRollCheck" /> GM Secret Roll (Hidden from Players)
+          </label>
+        </div>
+
+        <button class="btn-crimson" style="width:100%; padding:10px; font-size:0.95rem;" onclick="executeD100Roll()">
+          Cast d100 to Table
+        </button>
+
+        <div class="quick-dice-row">
+          <button class="btn-parchment" onclick="rollSimpleDie(10)">Roll d10</button>
+          <button class="btn-parchment" onclick="rollSimpleDie(5)">Roll d5</button>
+          <button class="btn-parchment" onclick="rollCritTable()">Crit Location</button>
+        </div>
+      </section>
+
+      <!-- Damage & Armour Calculator -->
+      <section class="panel">
+        <div class="panel-header">
+          <h2><span>⚔</span> Damage & Trauma Calc</h2>
+        </div>
+        <div class="roller-grid">
+          <div>
+            <label>Weapon Base Dmg</label>
+            <input type="number" id="dmgBase" value="7" style="width:100%;" />
+          </div>
+          <div>
+            <label>Attack SL</label>
+            <input type="number" id="dmgSL" value="2" style="width:100%;" />
+          </div>
+          <div>
+            <label>Target Armour</label>
+            <input type="number" id="dmgArmour" value="2" style="width:100%;" />
+          </div>
+          <div>
+            <label>Penetration</label>
+            <input type="number" id="dmgPen" value="0" style="width:100%;" />
+          </div>
+        </div>
+        <button class="btn-parchment" style="width:100%;" onclick="calculateDamage()">
+          Apply & Broadcast Trauma
+        </button>
+      </section>
+    </div>
+
+    <!-- CENTER COLUMN: LIVE MULTIPLAYER VOX FEED -->
+    <div class="col-center">
+      <section class="panel">
+        <div class="panel-header">
+          <h2><span>📡</span> Live Vox-Log</h2>
+          <div style="display:flex; gap:6px;">
+            <button id="rerollFortuneBtn" class="btn-sm btn-crimson hidden" onclick="spendFortuneReroll()">
+              Spend Fortune to Re-roll
+            </button>
+            <button id="clearFeedBtn" class="btn-sm hidden" onclick="clearRoomFeed()">Purge Log</button>
+          </div>
+        </div>
+        <div id="feedList" class="feed-list">
+          <div style="text-align:center; padding:20px; color:var(--ink-muted);">
+            Awaiting vox transmissions...
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- RIGHT COLUMN: INITIATIVE & GM QUICK NPC ROLLER -->
+    <div class="col-right">
+      <section class="panel">
+        <div class="panel-header">
+          <h2><span>⏳</span> Combat Turn Order</h2>
+          <div style="display:flex; gap:4px;">
+            <button class="btn-sm btn-crimson" onclick="rollMyInitiative()">+ My Init</button>
+            <button class="btn-sm btn-parchment" onclick="nextTurn()">Next</button>
+            <button class="btn-sm" onclick="clearInitiative()">Clear</button>
+          </div>
+        </div>
+        <div style="font-size:0.8rem; color:var(--ink-muted); margin-bottom:6px;">
+          Initiative = Agility Bonus + 1d10
+        </div>
+        <div id="initList" class="init-list"></div>
+      </section>
+
+      <!-- GM Quick NPC Panel -->
+      <section id="gmNpcPanel" class="panel hidden">
+        <div class="panel-header">
+          <h2><span>👁</span> GM Inquisitorial Screen</h2>
+        </div>
+        <div style="margin-bottom:8px;">
+          <label>NPC / Threat Name</label>
+          <input type="text" id="npcName" value="Hive Scum Cultist" style="width:100%;" />
+        </div>
+        <div class="roller-grid">
+          <div>
+            <label>NPC Skill Target</label>
+            <input type="number" id="npcTarget" value="35" style="width:100%;" />
+          </div>
+          <div>
+            <label>NPC Ag Bonus</label>
+            <input type="number" id="npcAgB" value="3" style="width:100%;" />
+          </div>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button class="btn-crimson" style="flex:1;" onclick="rollNpcTest()">Roll NPC d100</button>
+          <button class="btn-parchment" style="flex:1;" onclick="rollNpcInit()">+ NPC Init</button>
+        </div>
+      </section>
+    </div>
+
+  </div>
+</div>
+
+<!-- Firebase SDKs (Compat v10 for clean single-file usage) -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+<script>
+  // ==========================================
+  // 1. FIREBASE CONFIGURATION & CONNECTION
+  // ==========================================
+  const firebaseConfig = {
+    databaseURL: "https://im-dice-roller-default-rtdb.europe-west1.firebasedatabase.app/"
+  };
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.database();
+
+  let currentRoom = "ordo-hereticus";
+  let roomRef = null;
+  let gmMode = false;
+  let rollMode = "normal"; // normal | adv | dis
+  let lastPersonalRoll = null;
+  let roomState = {
+    superiority: 0,
+    countdownMinutes: 72 * 60,
+    clocks: {},
+    initiative: [],
+    activeTurnIndex: 0
+  };
+
+  const CHARACTERISTICS = [
+    { key: "WS", name: "Weapon Skill" },
+    { key: "BS", name: "Ballistic Skill" },
+    { key: "Str", name: "Strength" },
+    { key: "Tgh", name: "Toughness" },
+    { key: "Ag", name: "Agility" },
+    { key: "Int", name: "Intelligence" },
+    { key: "Per", name: "Perception" },
+    { key: "Wil", name: "Willpower" },
+    { key: "Fel", name: "Fellowship" }
+  ];
+
+  const DEFAULT_SKILLS = [
+    { name: "Athletics", char: "Str", adv: 0 },
+    { name: "Awareness", char: "Per", adv: 5 },
+    { name: "Dexterity", char: "Ag", adv: 0 },
+    { name: "Discipline", char: "Wil", adv: 0 },
+    { name: "Fortitude", char: "Tgh", adv: 0 },
+    { name: "Intuition", char: "Per", adv: 0 },
+    { name: "Linguistics", char: "Int", adv: 0 },
+    { name: "Logic", char: "Int", adv: 5 },
+    { name: "Lore", char: "Int", adv: 0 },
+    { name: "Medicae", char: "Int", adv: 0 },
+    { name: "Melee", char: "WS", adv: 5 },
+    { name: "Navigation", char: "Int", adv: 0 },
+    { name: "Presence", char: "Wil", adv: 0 },
+    { name: "Psychic Mastery", char: "Wil", adv: 0 },
+    { name: "Ranged", char: "BS", adv: 5 },
+    { name: "Rapport", char: "Fel", adv: 0 },
+    { name: "Reflexes", char: "Ag", adv: 5 },
+    { name: "Stealth", char: "Ag", adv: 5 },
+    { name: "Tech", char: "Int", adv: 0 }
+  ];
+
+  let character = {
+    name: "Inquisitorial Acolyte",
+    woundsCur: 12,
+    woundsMax: 12,
+    critWounds: 0,
+    fortuneCur: 3,
+    fateMax: 3,
+    corruption: 0,
+    stats: { WS: 35, BS: 35, Str: 30, Tgh: 35, Ag: 35, Int: 35, Per: 35, Wil: 35, Fel: 30 },
+    skills: JSON.parse(JSON.stringify(DEFAULT_SKILLS))
+  };
+
+  // ==========================================
+  // 2. LOCAL STORAGE CHARACTER SHEET
+  // ==========================================
+  function loadSheet() {
+    const saved = localStorage.getItem("im_acolyte_sheet_v1");
+    if (saved) {
+      try {
+        character = { ...character, ...JSON.parse(saved) };
+      } catch (e) { console.error("Sheet parse error", e); }
+    }
+    document.getElementById("charName").value = character.name;
+    document.getElementById("woundsCur").value = character.woundsCur;
+    document.getElementById("woundsMax").value = character.woundsMax;
+    document.getElementById("critWounds").value = character.critWounds;
+    document.getElementById("fortuneCur").value = character.fortuneCur;
+    document.getElementById("fateMax").value = character.fateMax;
+    document.getElementById("corruption").value = character.corruption;
+    renderSheet();
+  }
+
+  function saveSheet() {
+    character.name = document.getElementById("charName").value.trim() || "Unnamed Acolyte";
+    character.woundsCur = parseInt(document.getElementById("woundsCur").value) || 0;
+    character.woundsMax = parseInt(document.getElementById("woundsMax").value) || 0;
+    character.critWounds = parseInt(document.getElementById("critWounds").value) || 0;
+    character.fortuneCur = parseInt(document.getElementById("fortuneCur").value) || 0;
+    character.fateMax = parseInt(document.getElementById("fateMax").value) || 0;
+    character.corruption = parseInt(document.getElementById("corruption").value) || 0;
+
+    localStorage.setItem("im_acolyte_sheet_v1", JSON.stringify(character));
+    syncPresence();
+  }
+
+  function renderSheet() {
+    // Render 9 Characteristics
+    const charGrid = document.getElementById("charGrid");
+    charGrid.innerHTML = "";
+    CHARACTERISTICS.forEach(c => {
+      const val = character.stats[c.key] || 30;
+      const box = document.createElement("div");
+      box.className = "stat-box";
+      box.innerHTML = `
+        <button class="btn-parchment" title="Roll ${c.name}" onclick="prepRoll('${c.name} (${c.key})', ${val}, true)">${c.key}</button>
+        <input type="number" value="${val}" min="1" max="100" onchange="updateStat('${c.key}', this.value)" />
+      `;
+      charGrid.appendChild(box);
+    });
+
+    // Render Skills
+    const skillsGrid = document.getElementById("skillsGrid");
+    skillsGrid.innerHTML = "";
+    character.skills.forEach((sk, idx) => {
+      const base = character.stats[sk.char] || 30;
+      const total = base + (parseInt(sk.adv) || 0);
+      const row = document.createElement("div");
+      row.className = "skill-row";
+      row.innerHTML = `
+        <button class="btn-parchment skill-roll-btn" onclick="prepRoll('${sk.name} (${sk.char})', ${total}, true)">
+          ${sk.name} <span style="opacity:0.7;">(${sk.char})</span>
+        </button>
+        <input type="number" value="${sk.adv}" step="5" title="Skill Advances" onchange="updateSkillAdv(${idx}, this.value)" />
+        <span class="skill-total">${total}</span>
+      `;
+      skillsGrid.appendChild(row);
+    });
+  }
+
+  function updateStat(key, val) {
+    character.stats[key] = parseInt(val) || 30;
+    saveSheet();
+    renderSheet();
+  }
+
+  function updateSkillAdv(idx, val) {
+    character.skills[idx].adv = parseInt(val) || 0;
+    saveSheet();
+    renderSheet();
+  }
+
+  function addCustomSkill() {
+    const name = prompt("Specialisation Name (e.g. Lore: Inquisition or Ranged: Pistols):");
+    if (!name) return;
+    const charKey = (prompt("Linked Characteristic (WS, BS, Str, Tgh, Ag, Int, Per, Wil, Fel):", "Int") || "Int").trim();
+    const validChar = CHARACTERISTICS.find(c => c.key.toLowerCase() === charKey.toLowerCase())?.key || "Int";
+    const adv = parseInt(prompt("Skill Advances (+5, +10, etc.):", "5")) || 0;
+    character.skills.push({ name: name.trim(), char: validChar, adv });
+    saveSheet();
+    renderSheet();
+  }
+
+  function exportCharacter() {
+    const blob = new Blob([JSON.stringify(character, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `${character.name.replace(/\s+/g, "_")}_IM_Sheet.json`;
+    a.click();
+  }
+
+  function importCharacter(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      try {
+        const imported = JSON.parse(e.target.result);
+        character = { ...character, ...imported };
+        localStorage.setItem("im_acolyte_sheet_v1", JSON.stringify(character));
+        loadSheet();
+        syncPresence();
+      } catch (err) {
+        alert("Invalid Acolyte JSON file.");
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  function toggleDossier() {
+    document.getElementById("dossierPanel").classList.toggle("hidden");
+  }
+
+  // ==========================================
+  // 3. IMPERIUM MALEDICTUM DICE MECHANICS
+  // ==========================================
+  function setRollMode(mode) {
+    rollMode = mode;
+    document.getElementById("modeNormal").classList.toggle("active-toggle", mode === "normal");
+    document.getElementById("modeAdv").classList.toggle("active-toggle", mode === "adv");
+    document.getElementById("modeDis").classList.toggle("active-toggle", mode === "dis");
+  }
+
+  function prepRoll(label, target, autoRoll = false) {
+    document.getElementById("testLabel").value = label;
+    document.getElementById("targetInput").value = target;
+    if (autoRoll) executeD100Roll();
+  }
+
+  function rollD100Raw() {
+    return Math.floor(Math.random() * 100) + 1;
+  }
+
+  function swapDigits(roll) {
+    if (roll === 100) return 100;
+    const tens = Math.floor(roll / 10);
+    const units = roll % 10;
+    const swapped = units * 10 + tens;
+    return swapped === 0 ? 100 : swapped;
+  }
+
+  function getHitLocation(roll) {
+    const reversed = swapDigits(roll);
+    if (reversed <= 10) return "Head";
+    if (reversed <= 25) return "Left Arm";
+    if (reversed <= 40) return "Right Arm";
+    if (reversed <= 70) return "Body";
+    if (reversed <= 85) return "Left Leg";
+    return "Right Leg";
+  }
+
+  function evaluateIMRoll(rawRoll, effectiveTarget, mode) {
+    let finalRoll = rawRoll;
+    let swappedNote = "";
+
+    if (mode === "adv" || mode === "dis") {
+      const swapped = swapDigits(rawRoll);
+      if (mode === "adv" && swapped < rawRoll) {
+        finalRoll = swapped;
+        swappedNote = ` (Adv: ${rawRoll}→${swapped})`;
+      } else if (mode === "dis" && swapped > rawRoll) {
+        finalRoll = swapped;
+        swappedNote = ` (Dis: ${rawRoll}→${swapped})`;
+      } else {
+        swappedNote = ` (${mode === "adv" ? "Adv" : "Dis"} kept ${rawRoll})`;
+      }
+    }
+
+    const isDoubles = finalRoll === 100 || (finalRoll % 11 === 0);
+    const autoSuccess = finalRoll <= 5;
+    const autoFail = finalRoll >= 96;
+    const isSuccess = autoSuccess || (!autoFail && finalRoll <= effectiveTarget);
+
+    const targetTens = Math.floor(Math.max(0, effectiveTarget) / 10);
+    const rollTens = finalRoll === 100 ? 10 : Math.floor(finalRoll / 10);
+    let sl = targetTens - rollTens;
+
+    if (isSuccess && sl < 0) sl = 0;
+    if (!isSuccess && sl > 0) sl = -1;
+
+    let critType = null;
+    if (isDoubles) {
+      critType = isSuccess ? "CRITICAL SUCCESS" : "FUMBLE";
+    }
+
+    return {
+      rawRoll,
+      finalRoll,
+      swappedNote,
+      isSuccess,
+      sl,
+      critType,
+      hitLocation: getHitLocation(finalRoll)
+    };
+  }
+
+  function executeD100Roll(customLabel = null, customTarget = null, isReroll = false) {
+    const roller = customLabel ? customLabel.roller : (document.getElementById("charName").value.trim() || "Acolyte");
+    const label = customLabel ? customLabel.label : (document.getElementById("testLabel").value.trim() || "Characteristic Test");
+    const baseTarget = customTarget !== null ? customTarget : (parseInt(document.getElementById("targetInput").value) || 30);
+    const diffMod = parseInt(document.getElementById("difficultySelect").value) || 0;
+    const miscMod = parseInt(document.getElementById("miscModInput").value) || 0;
+    const supBonus = document.getElementById("applySupCheck").checked ? (roomState.superiority * 10) : 0;
+
+    const effectiveTarget = baseTarget + diffMod + miscMod + supBonus;
+    const raw = rollD100Raw();
+    const res = evaluateIMRoll(raw, effectiveTarget, rollMode);
+    const isSecret = gmMode && document.getElementById("secretRollCheck").checked;
+
+    const payload = {
+      type: "d100",
+      roller,
+      label: isReroll ? `${label} [FORTUNE RE-ROLL]` : label,
+      baseTarget,
+      effectiveTarget,
+      finalRoll: res.finalRoll,
+      swappedNote: res.swappedNote,
+      isSuccess: res.isSuccess,
+      sl: res.sl,
+      critType: res.critType,
+      hitLocation: res.hitLocation,
+      secret: isSecret,
+      timestamp: Date.now()
+    };
+
+    if (!customLabel) {
+      lastPersonalRoll = { roller, label, baseTarget };
+      document.getElementById("rerollFortuneBtn").classList.remove("hidden");
+    }
+
+    pushToFeed(payload);
+  }
+
+  function spendFortuneReroll() {
+    if (!lastPersonalRoll) return;
+    if (character.fortuneCur <= 0) {
+      alert("No Fortune points remaining!");
+      return;
+    }
+    character.fortuneCur -= 1;
+    document.getElementById("fortuneCur").value = character.fortuneCur;
+    saveSheet();
+    executeD100Roll(lastPersonalRoll, lastPersonalRoll.baseTarget, true);
+  }
+
+  function rollSimpleDie(sides) {
+    const roller = document.getElementById("charName").value.trim() || "Acolyte";
+    const val = Math.floor(Math.random() * sides) + 1;
+    const isSecret = gmMode && document.getElementById("secretRollCheck").checked;
+    pushToFeed({
+      type: "simple",
+      roller,
+      label: `1d${sides} Roll`,
+      finalRoll: val,
+      secret: isSecret,
+      timestamp: Date.now()
+    });
+  }
+
+  function rollCritTable() {
+    const roller = document.getElementById("charName").value.trim() || "Acolyte";
+    const roll = rollD100Raw();
+    const loc = getHitLocation(roll);
+    let effect = "Minor Trauma (Bleed / Stunned 1 Round)";
+    if (roll >= 91) effect = "Mortal Ruin (Severe Organ/Limb Destruction + Instant Crit)";
+    else if (roll >= 71) effect = "Grievous Wound (Limb Disabled / Heavy Bleed)";
+    else if (roll >= 41) effect = "Laceration & Shock (Prone / Disadvantage on Next Test)";
+
+    pushToFeed({
+      type: "utility",
+      roller,
+      label: `Critical Injury Lookup (${loc})`,
+      finalRoll: roll,
+      detail: effect,
+      secret: gmMode && document.getElementById("secretRollCheck").checked,
+      timestamp: Date.now()
+    });
+  }
+
+  function calculateDamage() {
+    const roller = document.getElementById("charName").value.trim() || "Acolyte";
+    const base = parseInt(document.getElementById("dmgBase").value) || 0;
+    const sl = parseInt(document.getElementById("dmgSL").value) || 0;
+    const armour = parseInt(document.getElementById("dmgArmour").value) || 0;
+    const pen = parseInt(document.getElementById("dmgPen").value) || 0;
+
+    const effectiveArmour = Math.max(0, armour - pen);
+    const rawDamage = base + Math.max(0, sl);
+    const woundsTaken = Math.max(0, rawDamage - effectiveArmour);
+
+    pushToFeed({
+      type: "utility",
+      roller,
+      label: "Damage & Trauma Calculation",
+      finalRoll: woundsTaken,
+      detail: `${base} Dmg + ${Math.max(0, sl)} SL − ${effectiveArmour} Eff. Armour = ${woundsTaken} Wounds Inflicted`,
+      secret: gmMode && document.getElementById("secretRollCheck").checked,
+      timestamp: Date.now()
+    });
+  }
+
+  // ==========================================
+  // 4. FIREBASE ROOM SYNC (ROLLS, CLOCKS, INIT)
+  // ==========================================
+  function joinRoom() {
+    const input = document.getElementById("roomInput").value.trim().toLowerCase().replace(/[^a-z0-9-_]/g, "");
+    if (!input) return;
+    currentRoom = input;
+    document.getElementById("activeRoomLabel").textContent = currentRoom;
+
+    if (roomRef) roomRef.off();
+    roomRef = db.ref(`rooms/${currentRoom}`);
+
+    db.ref(".info/connected").on("value", snap => {
+      const connected = snap.val() === true;
+      document.getElementById("connDot").classList.toggle("connected", connected);
+      document.getElementById("connText").textContent = connected ? "Vox Linked" : "Reconnecting...";
+    });
+
+    // Listen to shared state
+    roomRef.child("state").on("value", snap => {
+      const data = snap.val() || {};
+      roomState.superiority = data.superiority ?? 0;
+      roomState.countdownMinutes = data.countdownMinutes ?? (72 * 60);
+      roomState.clocks = data.clocks || {};
+      roomState.initiative = data.initiative || [];
+      roomState.activeTurnIndex = data.activeTurnIndex ?? 0;
+      renderSharedState();
+    });
+
+    // Listen to roster
+    roomRef.child("roster").on("value", snap => {
+      renderRoster(snap.val() || {});
+    });
+
+    // Listen to roll feed
+    roomRef.child("rolls").limitToLast(45).on("value", snap => {
+      renderFeed(snap.val() || {});
+    });
+
+    syncPresence();
+  }
+
+  function syncPresence() {
+    if (!roomRef) return;
+    const safeId = (character.name || "acolyte").toLowerCase().replace(/[^a-z0-9]/g, "_");
+    roomRef.child(`roster/${safeId}`).set({
+      name: character.name,
+      woundsCur: character.woundsCur,
+      woundsMax: character.woundsMax,
+      critWounds: character.critWounds,
+      fortuneCur: character.fortuneCur,
+      updatedAt: Date.now()
+    });
+  }
+
+  function pushToFeed(payload) {
+    if (!roomRef) return;
+    roomRef.child("rolls").push(payload);
+  }
+
+  function revealSecretRoll(rollId) {
+    if (!roomRef) return;
+    roomRef.child(`rolls/${rollId}/secret`).set(false);
+  }
+
+  function clearRoomFeed() {
+    if (!roomRef) return;
+    if (confirm("Purge all entries from this cell's vox-log?")) {
+      roomRef.child("rolls").remove();
+    }
+  }
+
+  function renderFeed(rollsObj) {
+    const feedList = document.getElementById("feedList");
+    const entries = Object.entries(rollsObj).reverse();
+    if (entries.length === 0) {
+      feedList.innerHTML = `<div style="text-align:center; padding:20px; color:var(--ink-muted);">Vox-log is clear. Cast a d100 to begin.</div>`;
+      return;
+    }
+
+    feedList.innerHTML = "";
+    entries.forEach(([id, item]) => {
+      if (item.secret && !gmMode) return; // Hide secret GM rolls from players
+
+      const timeStr = new Date(item.timestamp || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      const card = document.createElement("div");
+
+      let cardClass = "roll-card";
+      if (item.secret) cardClass += " secret-roll";
+      else if (item.type === "d100") {
+        if (item.critType === "CRITICAL SUCCESS") cardClass += " crit-success";
+        else if (item.critType === "FUMBLE") cardClass += " crit-failure";
+        else cardClass += item.isSuccess ? " success" : " failure";
+      }
+      card.className = cardClass;
+
+      let outcomeHtml = "";
+      let metaHtml = "";
+
+      if (item.type === "d100") {
+        const slFormatted = item.sl >= 0 ? `+${item.sl} SL` : `${item.sl} SL`;
+        const badgeClass = item.isSuccess ? "success" : "failure";
+        const statusText = item.critType ? `${item.critType} (${slFormatted})` : `${item.isSuccess ? "SUCCESS" : "FAILURE"} (${slFormatted})`;
+        outcomeHtml = `<span class="outcome-badge ${badgeClass}">${statusText}</span>`;
+        metaHtml = `
+          <span>Target: <strong>${item.effectiveTarget}</strong> (Base ${item.baseTarget})</span>
+          <span>Hit Location: <strong>${item.hitLocation}</strong></span>
+          ${item.swappedNote ? `<span>${item.swappedNote}</span>` : ""}
+        `;
+      } else {
+        outcomeHtml = `<span class="outcome-badge neutral">${item.detail || "Result"}</span>`;
+      }
+
+      const secretBanner = item.secret
+        ? `<div style="margin-top:6px; display:flex; justify-content:space-between; align-items:center; border-top:1px dashed #991b1b; padding-top:4px;">
+             <span style="color:#fca5a5; font-size:0.78rem; font-weight:700;">🔒 GM SECRET ROLL</span>
+             <button class="btn-sm btn-crimson" onclick="revealSecretRoll('${id}')">Reveal to Table</button>
+           </div>`
+        : "";
+
+      card.innerHTML = `
+        <div class="roll-card-top">
+          <span class="roller-name">${escapeHtml(item.roller)} — <span style="font-weight:400;">${escapeHtml(item.label)}</span></span>
+          <span class="roll-time">${timeStr}</span>
+        </div>
+        <div class="roll-main">
+          <div class="dice-result">${item.finalRoll}</div>
+          ${outcomeHtml}
+        </div>
+        <div class="roll-meta">${metaHtml}</div>
+        ${secretBanner}
+      `;
+      feedList.appendChild(card);
+    });
+  }
+
+  // ==========================================
+  // 5. SHARED TRACKERS (SUPERIORITY, CLOCKS, INIT)
+  // ==========================================
+  function adjustSuperiority(delta) {
+    if (!roomRef) return;
+    const next = Math.max(-5, Math.min(10, (roomState.superiority || 0) + delta));
+    roomRef.child("state/superiority").set(next);
+  }
+
+  function adjustCountdown(hoursDelta) {
+    if (!roomRef) return;
+    const next = Math.max(0, (roomState.countdownMinutes || 0) + hoursDelta * 60);
+    roomRef.child("state/countdownMinutes").set(next);
+  }
+
+  function resetCountdown() {
+    if (!roomRef) return;
+    roomRef.child("state/countdownMinutes").set(72 * 60);
+  }
+
+  function addClockPrompt() {
+    const title = prompt("Clock Label (e.g. Arbites Heat or Ritual Progress):");
+    if (!title) return;
+    const segments = parseInt(prompt("Total Segments (4, 6, or 8):", "6")) || 6;
+    roomRef.child("state/clocks").push({
+      title: title.trim(),
+      segments: Math.max(2, Math.min(12, segments)),
+      filled: 0
+    });
+  }
+
+  function toggleClockSegment(clockId, currentFilled, maxSeg) {
+    const next = currentFilled >= maxSeg ? 0 : currentFilled + 1;
+    roomRef.child(`state/clocks/${clockId}/filled`).set(next);
+  }
+
+  function deleteClock(clockId) {
+    roomRef.child(`state/clocks/${clockId}`).remove();
+  }
+
+  function renderSharedState() {
+    // Superiority
+    const sup = roomState.superiority || 0;
+    document.getElementById("superiorityVal").textContent = sup > 0 ? `+${sup}` : sup;
+    document.getElementById("supBonusText").textContent = sup >= 0 ? `+${sup * 10}` : `${sup * 10}`;
+
+    // Countdown
+    const mins = roomState.countdownMinutes || 0;
+    const h = Math.floor(mins / 60);
+    const m = mins % 60;
+    document.getElementById("countdownVal").textContent = `${String(h).padStart(2, "0")}h ${String(m).padStart(2, "0")}m`;
+
+    // Clocks
+    const clocksContainer = document.getElementById("clocksContainer");
+    const clockEntries = Object.entries(roomState.clocks || {});
+    if (clockEntries.length === 0) {
+      clocksContainer.innerHTML = `<div style="font-size:0.82rem; color:var(--ink-muted);">No active clocks. Click + Clock to track suspicion or leads.</div>`;
+    } else {
+      clocksContainer.innerHTML = "";
+      clockEntries.forEach(([id, clk]) => {
+        const div = document.createElement("div");
+        div.className = "clock-item";
+        let pipsHtml = "";
+        for (let i = 0; i < clk.segments; i++) {
+          pipsHtml += `<span class="pip ${i < clk.filled ? 'filled' : ''}"></span>`;
+        }
+        div.innerHTML = `
+          <span><strong>${escapeHtml(clk.title)}</strong> (${clk.filled}/${clk.segments})</span>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <div class="clock-pips" onclick="toggleClockSegment('${id}', ${clk.filled}, ${clk.segments})">${pipsHtml}</div>
+            <button class="btn-sm" style="padding:1px 5px;" onclick="deleteClock('${id}')">×</button>
+          </div>
+        `;
+        clocksContainer.appendChild(div);
       });
     }
 
-    roomInput.addEventListener("change", connectRoom);
-    connectRoom();
+    // Initiative
+    renderInitiative();
+  }
 
-    const tens = (n) => (n === 100 ? 10 : Math.floor(n / 10));
-
-    function hitLocation(roll) {
-      const str = String(roll % 100).padStart(2, "0");
-      let rev = parseInt(str.split("").reverse().join(""), 10);
-      if (rev === 0) rev = 100;
-      const fmt = String(rev).padStart(2, "0");
-      if (rev <= 10) return `Head (${fmt})`;
-      if (rev <= 25) return `Left Arm (${fmt})`;
-      if (rev <= 40) return `Right Arm (${fmt})`;
-      if (rev <= 80) return `Body (${fmt})`;
-      if (rev <= 90) return `Left Leg (${fmt})`;
-      return `Right Leg (${fmt})`;
+  function renderRoster(rosterObj) {
+    const strip = document.getElementById("rosterStrip");
+    const players = Object.values(rosterObj);
+    if (players.length === 0) {
+      strip.innerHTML = "";
+      return;
     }
+    strip.innerHTML = players.map(p => `
+      <div class="roster-badge">
+        <strong>${escapeHtml(p.name)}</strong>
+        <span class="stat-pill">Wounds: ${p.woundsCur}/${p.woundsMax}</span>
+        ${p.critWounds > 0 ? `<span class="stat-pill" style="background:#7f1d1d;">Crits: ${p.critWounds}</span>` : ""}
+        <span class="stat-pill">Fortune: ${p.fortuneCur}</span>
+      </div>
+    `).join("");
+  }
 
-    function escapeHtml(str) {
-      return str.replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+  // Initiative Controls
+  function rollMyInitiative() {
+    const agBonus = Math.floor((character.stats.Ag || 30) / 10);
+    const d10 = Math.floor(Math.random() * 10) + 1;
+    const total = agBonus + d10;
+    addInitiativeEntry(character.name, total, `${agBonus} AgB + ${d10}`);
+  }
+
+  function rollNpcInit() {
+    const name = document.getElementById("npcName").value.trim() || "Enemy";
+    const agB = parseInt(document.getElementById("npcAgB").value) || 3;
+    const d10 = Math.floor(Math.random() * 10) + 1;
+    addInitiativeEntry(name, agB + d10, `${agB} AgB + ${d10}`);
+  }
+
+  function addInitiativeEntry(name, score, breakdown) {
+    if (!roomRef) return;
+    const list = [...(roomState.initiative || [])];
+    list.push({ name, score, breakdown });
+    list.sort((a, b) => b.score - a.score);
+    roomRef.child("state/initiative").set(list);
+    pushToFeed({
+      type: "simple",
+      roller: name,
+      label: `Initiative (${breakdown})`,
+      finalRoll: score,
+      secret: false,
+      timestamp: Date.now()
+    });
+  }
+
+  function nextTurn() {
+    if (!roomRef || !roomState.initiative.length) return;
+    const nextIdx = (roomState.activeTurnIndex + 1) % roomState.initiative.length;
+    roomRef.child("state/activeTurnIndex").set(nextIdx);
+  }
+
+  function clearInitiative() {
+    if (!roomRef) return;
+    roomRef.child("state/initiative").set([]);
+    roomRef.child("state/activeTurnIndex").set(0);
+  }
+
+  function renderInitiative() {
+    const listEl = document.getElementById("initList");
+    const list = roomState.initiative || [];
+    if (list.length === 0) {
+      listEl.innerHTML = `<div style="font-size:0.82rem; color:var(--ink-muted);">No combatants in initiative order.</div>`;
+      return;
     }
+    listEl.innerHTML = list.map((item, idx) => `
+      <div class="init-row ${idx === roomState.activeTurnIndex ? 'active-turn' : ''}">
+        <span>${idx === roomState.activeTurnIndex ? '▶ ' : ''}${escapeHtml(item.name)}</span>
+        <span class="mono"><strong>${item.score}</strong> <span style="font-size:0.75rem; opacity:0.7;">(${item.breakdown})</span></span>
+      </div>
+    `).join("");
+  }
 
-    window.rollAndBroadcast = function () {
-      const player = playerInput.value.trim() || "Acolyte";
-      localStorage.setItem("im_player", player);
+  // ==========================================
+  // 6. GM MODE & HELPERS
+  // ==========================================
+  function toggleGmMode() {
+    gmMode = !gmMode;
+    const btn = document.getElementById("gmToggleBtn");
+    btn.textContent = gmMode ? "GM Screen: ON" : "GM Screen: OFF";
+    btn.classList.toggle("active-toggle", gmMode);
 
-      const roomCode = getRoomCode();
-      const testName = document.getElementById("testName").value.trim();
-      const target = parseInt(document.getElementById("target").value, 10) || 40;
-      const mode = document.getElementById("mode").value;
+    document.getElementById("gmSecretRow").classList.toggle("hidden", !gmMode);
+    document.getElementById("gmNpcPanel").classList.toggle("hidden", !gmMode);
+    document.getElementById("clearFeedBtn").classList.toggle("hidden", !gmMode);
 
-      const r1 = Math.floor(Math.random() * 100) + 1;
-      const r2 = Math.floor(Math.random() * 100) + 1;
+    if (roomRef) {
+      roomRef.child("rolls").limitToLast(45).once("value", snap => renderFeed(snap.val() || {}));
+    }
+  }
 
-      let roll = r1;
-      let detail = `Rolled <strong>${String(r1).padStart(2, "0")}</strong>`;
-      if (mode === "adv") {
-        roll = Math.min(r1, r2);
-        detail = `Rolled ${String(r1).padStart(2, "0")} & ${String(r2).padStart(2, "0")} → Kept <strong>${String(roll).padStart(2, "0")}</strong>`;
-      } else if (mode === "dis") {
-        roll = Math.max(r1, r2);
-        detail = `Rolled ${String(r1).padStart(2, "0")} & ${String(r2).padStart(2, "0")} → Kept <strong>${String(roll).padStart(2, "0")}</strong>`;
-      }
+  function rollNpcTest() {
+    const name = document.getElementById("npcName").value.trim() || "Enemy";
+    const target = parseInt(document.getElementById("npcTarget").value) || 35;
+    executeD100Roll({ roller: name, label: "NPC Action Test" }, target, false);
+  }
 
-      const sl = tens(target) - tens(roll);
-      const success = (roll <= 5) || (roll <= target && roll < 96);
-      const doubles = roll % 11 === 0 || roll === 100;
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
 
-      let label = success ? "SUCCESS" : "FAILURE";
-      let css = success ? "pass" : "fail";
-      if (doubles) {
-        label = success ? "CRITICAL SUCCESS!" : "FUMBLE!";
-        css = success ? "crit" : "fail";
-      }
-
-      const slText = sl >= 0 ? `+${sl} SL` : `${sl} SL`;
-      const loc = success ? hitLocation(roll) : "";
-      const time = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-
-      push(ref(db, `rooms/${roomCode}/rolls`), {
-        player, testName, target, detail, label, css, slText, loc, time
-      });
-    };
-
-    window.clearFeed = function () {
-      const roomCode = getRoomCode();
-      if (confirm(`Clear all rolls in room "${roomCode}"?`)) {
-        remove(ref(db, `rooms/${roomCode}/rolls`));
-      }
-    };
-  </script>
+  // Initialize on load
+  loadSheet();
+  joinRoom();
+</script>
 </body>
 </html>
