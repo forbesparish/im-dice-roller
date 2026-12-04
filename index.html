@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Imperium Maledictum — Multiplayer Table</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #111114;
+      color: #e4e4e7;
+      margin: 0;
+      padding: 1.5rem;
+      display: flex;
+      justify-content: center;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 1.5rem;
+      max-width: 900px;
+      width: 100%;
+    }
+    @media (max-width: 720px) { .layout { grid-template-columns: 1fr; } }
+    .panel {
+      background: #1b1b20;
+      border: 1px solid #32323a;
+      border-radius: 12px;
+      padding: 1.25rem;
+    }
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+    h1, h2 {
+      font-size: 1.1rem;
+      color: #d4af37;
+      margin: 0;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    h1 { margin-bottom: 1rem; }
+    label { display: block; font-size: 0.8rem; margin-bottom: 0.3rem; color: #a1a1aa; }
+    input, select, button {
+      width: 100%;
+      padding: 0.65rem;
+      margin-bottom: 0.9rem;
+      border-radius: 8px;
+      border: 1px solid #3f3f46;
+      background: #27272a;
+      color: #fff;
+      font-size: 0.95rem;
+    }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+    button.roll-btn {
+      background: #991b1b;
+      border-color: #b91c1c;
+      font-weight: bold;
+      cursor: pointer;
+      margin-bottom: 0;
+    }
+    button.roll-btn:hover { background: #b91c1c; }
+    button.clear-btn {
+      width: auto;
+      padding: 0.35rem 0.65rem;
+      margin: 0;
+      font-size: 0.75rem;
+      background: #27272a;
+      border-color: #3f3f46;
+      color: #a1a1aa;
+      cursor: pointer;
+    }
+    button.clear-btn:hover { color: #fff; border-color: #71717a; }
+    .feed {
+      max-height: 520px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .entry {
+      background: #141418;
+      border: 1px solid #2b2b33;
+      border-left: 4px solid #52525b;
+      border-radius: 8px;
+      padding: 0.75rem 0.9rem;
+    }
+    .entry.pass { border-left-color: #4ade80; }
+    .entry.fail { border-left-color: #f87171; }
+    .entry.crit { border-left-color: #facc15; }
+    .entry-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: #a1a1aa;
+      margin-bottom: 0.25rem;
+    }
+    .char-name { color: #f4f4f5; font-weight: 700; }
+    .outcome { font-size: 1.1rem; font-weight: 800; }
+    .crit-text { color: #facc15; }
+    .pass-text { color: #4ade80; }
+    .fail-text { color: #f87171; }
+    .details { font-size: 0.88rem; color: #d4d4d8; margin-top: 0.2rem; }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <!-- Left Panel: Controls -->
+    <div class="panel">
+      <h1>Imperium Maledictum</h1>
+      <div class="row">
+        <div>
+          <label for="room">Table / Room Code</label>
+          <input type="text" id="room" value="inquisition-01" />
+        </div>
+        <div>
+          <label for="player">Character Name</label>
+          <input type="text" id="player" placeholder="e.g. Interrogator Vance" />
+        </div>
+      </div>
+
+      <label for="testName">Skill / Test Label (Optional)</label>
+      <input type="text" id="testName" placeholder="e.g. Ranged (Las), Awareness, Lore" />
+
+      <div class="row">
+        <div>
+          <label for="target">Target Number</label>
+          <input type="number" id="target" value="45" min="1" max="150" />
+        </div>
+        <div>
+          <label for="mode">Modifier</label>
+          <select id="mode">
+            <option value="normal">Normal</option>
+            <option value="adv">Advantage (Lowest)</option>
+            <option value="dis">Disadvantage (Highest)</option>
+          </select>
+        </div>
+      </div>
+
+      <button class="roll-btn" onclick="rollAndBroadcast()">ROLL D100 TO TABLE</button>
+    </div>
+
+    <!-- Right Panel: Live Roll Feed -->
+    <div class="panel">
+      <div class="panel-header">
+        <h2>Live Table Feed</h2>
+        <button class="clear-btn" onclick="clearFeed()">Clear Feed</button>
+      </div>
+      <div class="feed" id="feed">Connecting to table...</div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import { getDatabase, ref, push, onValue, query, limitToLast, remove } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+
+    const DB_URL = "https://im-dice-roller-default-rtdb.europe-west1.firebasedatabase.app/";
+
+    const app = initializeApp({ databaseURL: DB_URL });
+    const db = getDatabase(app);
+
+    const roomInput = document.getElementById("room");
+    const playerInput = document.getElementById("player");
+    const feedEl = document.getElementById("feed");
+
+    playerInput.value = localStorage.getItem("im_player") || "";
+    roomInput.value = localStorage.getItem("im_room") || "inquisition-01";
+
+    let unsubscribe = null;
+
+    function getRoomCode() {
+      return (roomInput.value.trim() || "default").toLowerCase().replace(/[^a-z0-9-_]/g, "");
+    }
+
+    function connectRoom() {
+      const roomCode = getRoomCode();
+      localStorage.setItem("im_room", roomCode);
+      if (unsubscribe) unsubscribe();
+
+      const roomRef = query(ref(db, `rooms/${roomCode}/rolls`), limitToLast(25));
+      unsubscribe = onValue(roomRef, (snapshot) => {
+        const data = snapshot.val();
+        if (!data) {
+          feedEl.innerHTML = `<div class="details">No rolls in <strong>${roomCode}</strong> yet. Make the first roll!</div>`;
+          return;
+        }
+        const items = Object.values(data).reverse();
+        feedEl.innerHTML = items.map(r => `
+          <div class="entry ${r.css}">
+            <div class="entry-header">
+              <span><span class="char-name">${escapeHtml(r.player)}</span> ${r.testName ? `• ${escapeHtml(r.testName)}` : ""}</span>
+              <span>${r.time}</span>
+            </div>
+            <div class="outcome ${r.css}-text">${r.label} (${r.slText})</div>
+            <div class="details">${r.detail} vs Target <strong>${r.target}</strong>${r.loc ? ` • Hit: <strong>${r.loc}</strong>` : ""}</div>
+          </div>
+        `).join("");
+      }, (error) => {
+        feedEl.innerHTML = `<div class="details" style="color:#f87171;">Database error: ${error.message}. Check your Realtime Database Rules.</div>`;
+      });
+    }
+
+    roomInput.addEventListener("change", connectRoom);
+    connectRoom();
+
+    const tens = (n) => (n === 100 ? 10 : Math.floor(n / 10));
+
+    function hitLocation(roll) {
+      const str = String(roll % 100).padStart(2, "0");
+      let rev = parseInt(str.split("").reverse().join(""), 10);
+      if (rev === 0) rev = 100;
+      const fmt = String(rev).padStart(2, "0");
+      if (rev <= 10) return `Head (${fmt})`;
+      if (rev <= 25) return `Left Arm (${fmt})`;
+      if (rev <= 40) return `Right Arm (${fmt})`;
+      if (rev <= 80) return `Body (${fmt})`;
+      if (rev <= 90) return `Left Leg (${fmt})`;
+      return `Right Leg (${fmt})`;
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    window.rollAndBroadcast = function () {
+      const player = playerInput.value.trim() || "Acolyte";
+      localStorage.setItem("im_player", player);
+
+      const roomCode = getRoomCode();
+      const testName = document.getElementById("testName").value.trim();
+      const target = parseInt(document.getElementById("target").value, 10) || 40;
+      const mode = document.getElementById("mode").value;
+
+      const r1 = Math.floor(Math.random() * 100) + 1;
+      const r2 = Math.floor(Math.random() * 100) + 1;
+
+      let roll = r1;
+      let detail = `Rolled <strong>${String(r1).padStart(2, "0")}</strong>`;
+      if (mode === "adv") {
+        roll = Math.min(r1, r2);
+        detail = `Rolled ${String(r1).padStart(2, "0")} & ${String(r2).padStart(2, "0")} → Kept <strong>${String(roll).padStart(2, "0")}</strong>`;
+      } else if (mode === "dis") {
+        roll = Math.max(r1, r2);
+        detail = `Rolled ${String(r1).padStart(2, "0")} & ${String(r2).padStart(2, "0")} → Kept <strong>${String(roll).padStart(2, "0")}</strong>`;
+      }
+
+      const sl = tens(target) - tens(roll);
+      const success = (roll <= 5) || (roll <= target && roll < 96);
+      const doubles = roll % 11 === 0 || roll === 100;
+
+      let label = success ? "SUCCESS" : "FAILURE";
+      let css = success ? "pass" : "fail";
+      if (doubles) {
+        label = success ? "CRITICAL SUCCESS!" : "FUMBLE!";
+        css = success ? "crit" : "fail";
+      }
+
+      const slText = sl >= 0 ? `+${sl} SL` : `${sl} SL`;
+      const loc = success ? hitLocation(roll) : "";
+      const time = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
+      push(ref(db, `rooms/${roomCode}/rolls`), {
+        player, testName, target, detail, label, css, slText, loc, time
+      });
+    };
+
+    window.clearFeed = function () {
+      const roomCode = getRoomCode();
+      if (confirm(`Clear all rolls in room "${roomCode}"?`)) {
+        remove(ref(db, `rooms/${roomCode}/rolls`));
+      }
+    };
+  </script>
+</body>
+</html>
