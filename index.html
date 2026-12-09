@@ -363,8 +363,8 @@
       .workspace { grid-template-columns: 1fr; }
     }
 
-    /* Inputs & Selects */
-    input[type="text"], input[type="number"], select {
+    /* Inputs, Selects & Textarea */
+    input[type="text"], input[type="number"], select, textarea {
       background: rgba(255, 255, 255, 0.65);
       border: 1px solid var(--brass);
       color: var(--ink);
@@ -373,6 +373,13 @@
       font-family: 'Crimson Text', serif;
       font-size: 0.95rem;
       font-weight: 600;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 110px;
+      resize: vertical;
+      line-height: 1.45;
     }
 
     input[type="number"] {
@@ -641,16 +648,16 @@
       color: var(--crimson);
     }
 
-    /* Armoury & Psychic Section */
+    /* Armoury, Psychic, Talents, Inventory & Notes Sections */
     .armoury-section {
       border-top: 1px dashed var(--brass);
       padding-top: 12px;
-      margin-top: 4px;
+      margin-top: 12px;
     }
 
     .psychic-bar {
       display: grid;
-      grid-template-columns: 1.5fr 1fr 1fr auto auto;
+      grid-template-columns: 1.5fr 1fr 1fr auto;
       gap: 8px;
       align-items: end;
       background: rgba(76, 29, 149, 0.1);
@@ -706,6 +713,51 @@
       width: 100%;
       padding: 3px 6px;
       font-size: 0.88rem;
+    }
+
+    /* Two-column Dossier Extras (Talents + Inventory) */
+    .dossier-extras-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 900px) {
+      .dossier-extras-grid { grid-template-columns: 1fr; }
+    }
+
+    .talent-row {
+      display: grid;
+      grid-template-columns: 1.3fr 2fr auto;
+      gap: 6px;
+      align-items: center;
+      background: rgba(255,255,255,0.5);
+      border: 1px solid rgba(140,109,63,0.65);
+      padding: 5px 8px;
+      border-radius: 3px;
+    }
+
+    .inventory-row {
+      display: grid;
+      grid-template-columns: 1.6fr 64px 1.4fr auto;
+      gap: 6px;
+      align-items: center;
+      background: rgba(255,255,255,0.5);
+      border: 1px solid rgba(140,109,63,0.65);
+      padding: 5px 8px;
+      border-radius: 3px;
+    }
+
+    .talent-row input, .inventory-row input {
+      width: 100%;
+      padding: 3px 6px;
+      font-size: 0.88rem;
+    }
+
+    @media (max-width: 600px) {
+      .talent-row, .inventory-row {
+        grid-template-columns: 1fr auto;
+      }
     }
 
     /* Initiative & Damage */
@@ -1021,6 +1073,42 @@
       <!-- Weapons List -->
       <div id="weaponsList" class="weapons-list"></div>
     </div>
+
+    <!-- Talents & Inventory Section -->
+    <div class="armoury-section">
+      <div class="dossier-extras-grid">
+        <!-- Talents Column -->
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <label style="margin:0; color:var(--crimson);">Talents & Boons</label>
+            <button class="btn-sm btn-parchment" onclick="addTalent()">+ Add Talent</button>
+          </div>
+          <div id="talentsList" class="weapons-list"></div>
+        </div>
+
+        <!-- Inventory & Solars Column -->
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; gap:8px; flex-wrap:wrap;">
+            <label style="margin:0; color:var(--crimson);">Inventory & Gear</label>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <span style="font-size:0.78rem; font-weight:700; text-transform:uppercase; color:var(--ink-muted);">Solars:</span>
+              <input type="number" id="solars" value="50" min="0" onchange="saveSheet()" style="width:76px; padding:2px 6px;" />
+              <button class="btn-sm btn-parchment" onclick="addInventoryItem()">+ Add Item</button>
+            </div>
+          </div>
+          <div id="inventoryList" class="weapons-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Acolyte Investigation & Session Notes -->
+    <div class="armoury-section">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <label style="margin:0; color:var(--crimson);">Field Notes, Leads & Patron Decrees (Auto-Saved)</label>
+        <span style="font-size:0.78rem; color:var(--ink-muted);">Saved locally & included in JSON export</span>
+      </div>
+      <textarea id="charNotes" placeholder="Record leads, suspect names, Patron instructions, injuries, or session notes..." oninput="saveSheet()"></textarea>
+    </div>
   </section>
 
   <!-- MAIN 3-COLUMN WORKSPACE -->
@@ -1284,16 +1372,20 @@
     warpCur: 0,
     warpMax: 3,
     corruption: 0,
+    solars: 50,
     armourName: "Flak Coat & Heavy Leathers",
     armourRating: 2,
     armourNotes: "Body, Arms, Legs • Subtle",
     stats: { WS: 35, BS: 35, Str: 30, Tgh: 35, Ag: 35, Int: 35, Per: 35, Wil: 35, Fel: 30 },
     skills: JSON.parse(JSON.stringify(DEFAULT_SKILLS)),
-    weapons: JSON.parse(JSON.stringify(DEFAULT_WEAPONS))
+    weapons: JSON.parse(JSON.stringify(DEFAULT_WEAPONS)),
+    talents: [],
+    inventory: [],
+    notes: ""
   };
 
   // ==========================================
-  // 2. LOCAL STORAGE CHARACTER SHEET
+  // 2. LOCAL STORAGE CHARACTER SHEET (BACKWARD-COMPATIBLE)
   // ==========================================
   function loadSheet() {
     const saved = localStorage.getItem("im_acolyte_sheet_v1");
@@ -1305,7 +1397,11 @@
           ...parsed,
           warpCur: parsed.warpCur ?? 0,
           warpMax: parsed.warpMax ?? Math.max(1, Math.floor((parsed.stats?.Wil || 35) / 10)),
-          weapons: Array.isArray(parsed.weapons) ? parsed.weapons : JSON.parse(JSON.stringify(DEFAULT_WEAPONS))
+          solars: parsed.solars ?? 50,
+          weapons: Array.isArray(parsed.weapons) ? parsed.weapons : JSON.parse(JSON.stringify(DEFAULT_WEAPONS)),
+          talents: Array.isArray(parsed.talents) ? parsed.talents : [],
+          inventory: Array.isArray(parsed.inventory) ? parsed.inventory : [],
+          notes: typeof parsed.notes === "string" ? parsed.notes : ""
         };
       } catch (e) { console.error("Sheet parse error", e); }
     }
@@ -1318,9 +1414,11 @@
     document.getElementById("warpCur").value = character.warpCur;
     document.getElementById("warpMax").value = character.warpMax;
     document.getElementById("corruption").value = character.corruption;
+    document.getElementById("solars").value = character.solars;
     document.getElementById("armourName").value = character.armourName || "";
     document.getElementById("armourRating").value = character.armourRating ?? 0;
     document.getElementById("armourNotes").value = character.armourNotes || "";
+    document.getElementById("charNotes").value = character.notes || "";
     renderSheet();
   }
 
@@ -1334,9 +1432,11 @@
     character.warpCur = Math.max(0, parseInt(document.getElementById("warpCur").value) || 0);
     character.warpMax = Math.max(1, parseInt(document.getElementById("warpMax").value) || 1);
     character.corruption = parseInt(document.getElementById("corruption").value) || 0;
+    character.solars = parseInt(document.getElementById("solars").value) || 0;
     character.armourName = document.getElementById("armourName").value;
     character.armourRating = parseInt(document.getElementById("armourRating").value) || 0;
     character.armourNotes = document.getElementById("armourNotes").value;
+    character.notes = document.getElementById("charNotes").value;
 
     localStorage.setItem("im_acolyte_sheet_v1", JSON.stringify(character));
     syncPresence();
@@ -1384,8 +1484,9 @@
       skillsGrid.appendChild(row);
     });
 
-    // Render Weapons
     renderWeapons();
+    renderTalents();
+    renderInventory();
   }
 
   function renderWeapons() {
@@ -1433,6 +1534,81 @@
     character.weapons.splice(idx, 1);
     saveSheet();
     renderWeapons();
+  }
+
+  // Talents CRUD
+  function renderTalents() {
+    const list = document.getElementById("talentsList");
+    list.innerHTML = "";
+    if (!character.talents || character.talents.length === 0) {
+      list.innerHTML = `<div style="font-size:0.84rem; color:var(--ink-muted);">No talents recorded. Click <strong>+ Add Talent</strong> above.</div>`;
+      return;
+    }
+    character.talents.forEach((tal, idx) => {
+      const row = document.createElement("div");
+      row.className = "talent-row";
+      row.innerHTML = `
+        <input type="text" value="${escapeHtml(tal.name)}" placeholder="Talent Name" onchange="updateTalent(${idx}, 'name', this.value)" />
+        <input type="text" value="${escapeHtml(tal.effect || '')}" placeholder="Mechanical effect / notes" onchange="updateTalent(${idx}, 'effect', this.value)" />
+        <button class="btn-sm" title="Remove Talent" onclick="removeTalent(${idx})">×</button>
+      `;
+      list.appendChild(row);
+    });
+  }
+
+  function addTalent() {
+    character.talents.push({ name: "", effect: "" });
+    saveSheet();
+    renderTalents();
+  }
+
+  function updateTalent(idx, field, val) {
+    character.talents[idx][field] = val;
+    saveSheet();
+  }
+
+  function removeTalent(idx) {
+    character.talents.splice(idx, 1);
+    saveSheet();
+    renderTalents();
+  }
+
+  // Inventory CRUD
+  function renderInventory() {
+    const list = document.getElementById("inventoryList");
+    list.innerHTML = "";
+    if (!character.inventory || character.inventory.length === 0) {
+      list.innerHTML = `<div style="font-size:0.84rem; color:var(--ink-muted);">Pack is empty. Click <strong>+ Add Item</strong> above.</div>`;
+      return;
+    }
+    character.inventory.forEach((item, idx) => {
+      const row = document.createElement("div");
+      row.className = "inventory-row";
+      row.innerHTML = `
+        <input type="text" value="${escapeHtml(item.name)}" placeholder="Item / Gear" onchange="updateInventoryItem(${idx}, 'name', this.value)" />
+        <input type="number" value="${item.qty ?? 1}" min="0" title="Quantity" onchange="updateInventoryItem(${idx}, 'qty', parseInt(this.value)||0)" />
+        <input type="text" value="${escapeHtml(item.notes || '')}" placeholder="Encumbrance / notes" onchange="updateInventoryItem(${idx}, 'notes', this.value)" />
+        <button class="btn-sm" title="Remove Item" onclick="removeInventoryItem(${idx})">×</button>
+      `;
+      list.appendChild(row);
+    });
+  }
+
+  function addInventoryItem() {
+    character.inventory.push({ name: "", qty: 1, notes: "" });
+    saveSheet();
+    renderInventory();
+  }
+
+  function updateInventoryItem(idx, field, val) {
+    character.inventory[idx][field] = val;
+    saveSheet();
+  }
+
+  function removeInventoryItem(idx) {
+    character.inventory.splice(idx, 1);
+    saveSheet();
+    renderInventory();
   }
 
   function attackWithWeapon(idx) {
