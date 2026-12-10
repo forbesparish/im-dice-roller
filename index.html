@@ -655,22 +655,6 @@
       margin-top: 12px;
     }
 
-    .psychic-bar {
-      display: grid;
-      grid-template-columns: 1.5fr 1fr 1fr auto;
-      gap: 8px;
-      align-items: end;
-      background: rgba(76, 29, 149, 0.1);
-      border: 1px solid var(--warp);
-      padding: 8px 10px;
-      border-radius: 3px;
-      margin-bottom: 12px;
-    }
-
-    @media (max-width: 860px) {
-      .psychic-bar { grid-template-columns: 1fr 1fr; }
-    }
-
     .armour-bar {
       display: grid;
       grid-template-columns: 2fr 1fr 2fr;
@@ -703,13 +687,25 @@
       border-radius: 3px;
     }
 
+    .power-row {
+      display: grid;
+      grid-template-columns: 1.8fr 74px 74px 2.2fr auto auto;
+      gap: 6px;
+      align-items: center;
+      background: rgba(76, 29, 149, 0.08);
+      border: 1px solid rgba(109, 40, 217, 0.55);
+      padding: 5px 8px;
+      border-radius: 3px;
+    }
+
     @media (max-width: 960px) {
-      .weapon-row {
+      .weapon-row, .power-row {
         grid-template-columns: 1fr 1fr;
       }
     }
 
-    .weapon-row input, .weapon-row select {
+    .weapon-row input, .weapon-row select,
+    .power-row input {
       width: 100%;
       padding: 3px 6px;
       font-size: 0.88rem;
@@ -1020,31 +1016,17 @@
     </div>
     <div class="skills-grid" id="skillsGrid"></div>
 
-    <!-- Psychic Mastery & Warp Manifestation Bar -->
+    <!-- Psychic Mastery & Powers Section -->
     <div class="armoury-section">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
-        <label style="margin:0; color:var(--warp);">✦ Psychic Mastery & Immaterium Manifestation (Auto-Perils on Doubles / Overcharge)</label>
-        <div style="display:flex; gap:6px;">
+        <label style="margin:0; color:var(--warp);">✦ Psychic Powers & Immaterium Manifestation (Name • Warp Rating • Base Dmg • Notes)</label>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn-sm btn-parchment" onclick="addPower()">+ Add Power</button>
           <button class="btn-sm btn-parchment" onclick="purgeWarpCharge(1)">Purge -1 Warp</button>
           <button class="btn-sm btn-parchment" onclick="rollPerilsTable()">Manual Perils d100</button>
         </div>
       </div>
-
-      <div class="psychic-bar">
-        <div>
-          <label>Psychic Power Name</label>
-          <input type="text" id="powerName" value="Smite / Telekinetic Bolt" style="width:100%;" />
-        </div>
-        <div>
-          <label>Warp Rating (+Charge)</label>
-          <input type="number" id="powerWarpRating" value="2" min="0" max="10" style="width:100%;" />
-        </div>
-        <div>
-          <label>Power Base Dmg (Opt)</label>
-          <input type="number" id="powerDmg" value="6" min="0" style="width:100%;" />
-        </div>
-        <button class="btn-warp" onclick="manifestPsychicPower()">✦ Manifest Power</button>
-      </div>
+      <div id="powersList" class="weapons-list"></div>
     </div>
 
     <!-- Armoury & Weapons Section -->
@@ -1154,8 +1136,8 @@
         <label>Advantage / Disadvantage (Swaps Tens & Units)</label>
         <div class="roll-mode-bar">
           <button id="modeNormal" class="active-toggle" onclick="setRollMode('normal')">Normal</button>
-          <button id="modeAdv" onclick="setRollMode('adv')">Advantage</button>
-          <button id="modeDis" onclick="setRollMode('dis')">Disadvantage</button>
+          <button id="modeAdv" class="active-toggle" onclick="setRollMode('adv')">Advantage</button>
+          <button id="modeDis" class="active-toggle" onclick="setRollMode('dis')">Disadvantage</button>
         </div>
 
         <div id="gmSecretRow" class="hidden" style="margin-bottom:10px; background:#231e1b; color:#e7dec8; padding:6px 10px; border-radius:3px; border:1px solid #991b1b;">
@@ -1349,6 +1331,10 @@
     { name: "Chainsword", skill: "Melee", dmg: 8, pen: 2, traits: "Loud, Rend (2)" }
   ];
 
+  const DEFAULT_POWERS = [
+    { name: "Smite / Telekinetic Bolt", warp: 2, dmg: 6, notes: "Medium Range • Force" }
+  ];
+
   const PERILS_OF_THE_WARP = [
     { max: 10, title: "Hoarfrost & Corpse-Chill", desc: "Temperature plummets within 10m; glass frosts over and everyone within Short range suffers -10 to Dexterity tests for 1 round." },
     { max: 20, title: "Vox-Static & Screaming Spirits", desc: "All vox-beads and auspex units screech with ghostly binharic wails; verbal communication is impossible for 1 round." },
@@ -1378,6 +1364,7 @@
     armourNotes: "Body, Arms, Legs • Subtle",
     stats: { WS: 35, BS: 35, Str: 30, Tgh: 35, Ag: 35, Int: 35, Per: 35, Wil: 35, Fel: 30 },
     skills: JSON.parse(JSON.stringify(DEFAULT_SKILLS)),
+    powers: JSON.parse(JSON.stringify(DEFAULT_POWERS)),
     weapons: JSON.parse(JSON.stringify(DEFAULT_WEAPONS)),
     talents: [],
     inventory: [],
@@ -1398,6 +1385,7 @@
           warpCur: parsed.warpCur ?? 0,
           warpMax: parsed.warpMax ?? Math.max(1, Math.floor((parsed.stats?.Wil || 35) / 10)),
           solars: parsed.solars ?? 50,
+          powers: Array.isArray(parsed.powers) ? parsed.powers : JSON.parse(JSON.stringify(DEFAULT_POWERS)),
           weapons: Array.isArray(parsed.weapons) ? parsed.weapons : JSON.parse(JSON.stringify(DEFAULT_WEAPONS)),
           talents: Array.isArray(parsed.talents) ? parsed.talents : [],
           inventory: Array.isArray(parsed.inventory) ? parsed.inventory : [],
@@ -1447,6 +1435,7 @@
     if (sk) {
       return (character.stats[sk.char] || 30) + (parseInt(sk.adv) || 0);
     }
+    if (skillName === "Psychic Mastery") return character.stats.Wil || 35;
     return skillName === "Ranged" ? (character.stats.BS || 35) : (character.stats.WS || 35);
   }
 
@@ -1484,11 +1473,113 @@
       skillsGrid.appendChild(row);
     });
 
+    renderPowers();
     renderWeapons();
     renderTalents();
     renderInventory();
   }
 
+  // ==========================================
+  // 3. PSYCHIC POWERS CRUD & CASTING
+  // ==========================================
+  function renderPowers() {
+    const list = document.getElementById("powersList");
+    list.innerHTML = "";
+    if (!character.powers || character.powers.length === 0) {
+      list.innerHTML = `<div style="font-size:0.84rem; color:var(--ink-muted);">No psychic powers recorded. Click <strong>+ Add Power</strong> above.</div>`;
+      return;
+    }
+
+    const psychicTarget = getSkillTotal("Psychic Mastery");
+    character.powers.forEach((pw, idx) => {
+      const row = document.createElement("div");
+      row.className = "power-row";
+      row.innerHTML = `
+        <input type="text" value="${escapeHtml(pw.name)}" placeholder="Power Name" title="Psychic Power Name" onchange="updatePower(${idx}, 'name', this.value)" />
+        <input type="number" value="${pw.warp ?? 1}" min="0" max="10" title="Warp Rating (+Charge)" placeholder="Warp" onchange="updatePower(${idx}, 'warp', parseInt(this.value)||0)" />
+        <input type="number" value="${pw.dmg ?? 0}" min="0" title="Base Damage (0 if utility)" placeholder="Dmg" onchange="updatePower(${idx}, 'dmg', parseInt(this.value)||0)" />
+        <input type="text" value="${escapeHtml(pw.notes || '')}" placeholder="Range, Duration, Effect notes..." title="Power Notes" onchange="updatePower(${idx}, 'notes', this.value)" />
+        <button class="btn-warp btn-sm" title="Cast via Psychic Mastery (${psychicTarget}) + Auto-Perils" onclick="castPower(${idx})">✦ Cast (${psychicTarget})</button>
+        <button class="btn-sm" title="Remove Power" onclick="removePower(${idx})">×</button>
+      `;
+      list.appendChild(row);
+    });
+  }
+
+  function addPower() {
+    character.powers.push({ name: "New Psychic Power", warp: 1, dmg: 0, notes: "" });
+    saveSheet();
+    renderPowers();
+  }
+
+  function updatePower(idx, field, val) {
+    character.powers[idx][field] = val;
+    saveSheet();
+    if (field === "name" || field === "warp" || field === "dmg") renderPowers();
+  }
+
+  function removePower(idx) {
+    character.powers.splice(idx, 1);
+    saveSheet();
+    renderPowers();
+  }
+
+  function castPower(idx) {
+    const pw = character.powers[idx];
+    if (!pw) return;
+    const powerName = (pw.name || "").trim() || "Psychic Manifestation";
+    const warpGain = Math.max(0, parseInt(pw.warp) || 0);
+    const baseDmg = parseInt(pw.dmg) || 0;
+    const target = getSkillTotal("Psychic Mastery");
+
+    document.getElementById("testLabel").value = `${powerName} (Psychic Mastery)`;
+    document.getElementById("targetInput").value = target;
+
+    const weaponObj = baseDmg > 0 ? {
+      weaponName: powerName,
+      baseDmg,
+      pen: 0,
+      traits: pw.notes ? `Warp ${warpGain} • ${pw.notes}` : `Warp Rating ${warpGain}`
+    } : null;
+
+    executeD100Roll(null, target, false, weaponObj, {
+      powerName,
+      warpGain,
+      notes: pw.notes || ""
+    });
+
+    if (window.innerWidth <= 780) setMobileTab("roll");
+  }
+
+  function lookupPerils(roll) {
+    const entry = PERILS_OF_THE_WARP.find(p => roll <= p.max) || PERILS_OF_THE_WARP[PERILS_OF_THE_WARP.length - 1];
+    return { roll, title: entry.title, desc: entry.desc };
+  }
+
+  function purgeWarpCharge(amount) {
+    character.warpCur = Math.max(0, (character.warpCur || 0) - amount);
+    document.getElementById("warpCur").value = character.warpCur;
+    saveSheet();
+  }
+
+  function rollPerilsTable() {
+    const roller = document.getElementById("charName").value.trim() || "Acolyte";
+    const roll = rollD100Raw();
+    const peril = lookupPerils(roll);
+    pushToFeed({
+      type: "utility",
+      roller,
+      label: `Perils of the Warp: ${peril.title}`,
+      finalRoll: roll,
+      detail: peril.desc,
+      secret: gmMode && document.getElementById("secretRollCheck").checked,
+      timestamp: Date.now()
+    });
+  }
+
+  // ==========================================
+  // 4. WEAPONS, TALENTS & INVENTORY CRUD
+  // ==========================================
   function renderWeapons() {
     const list = document.getElementById("weaponsList");
     list.innerHTML = "";
@@ -1624,7 +1715,7 @@
       baseDmg: parseInt(wp.dmg) || 0,
       pen: parseInt(wp.pen) || 0,
       traits: wp.traits || ""
-    }, isPsychic ? { powerName: wp.name, warpGain: 1 } : null);
+    }, isPsychic ? { powerName: wp.name, warpGain: 1, notes: wp.traits || "" } : null);
 
     if (window.innerWidth <= 780) setMobileTab("roll");
   }
@@ -1687,57 +1778,7 @@
   }
 
   // ==========================================
-  // 3. PSYCHIC MASTERY & PERILS OF THE WARP
-  // ==========================================
-  function lookupPerils(roll) {
-    const entry = PERILS_OF_THE_WARP.find(p => roll <= p.max) || PERILS_OF_THE_WARP[PERILS_OF_THE_WARP.length - 1];
-    return { roll, title: entry.title, desc: entry.desc };
-  }
-
-  function manifestPsychicPower() {
-    const powerName = document.getElementById("powerName").value.trim() || "Psychic Manifestation";
-    const warpGain = Math.max(0, parseInt(document.getElementById("powerWarpRating").value) || 0);
-    const baseDmg = parseInt(document.getElementById("powerDmg").value) || 0;
-    const target = getSkillTotal("Psychic Mastery");
-
-    document.getElementById("testLabel").value = `${powerName} (Psychic Mastery)`;
-    document.getElementById("targetInput").value = target;
-
-    const weaponObj = baseDmg > 0 ? {
-      weaponName: powerName,
-      baseDmg,
-      pen: 0,
-      traits: `Warp Rating ${warpGain}`
-    } : null;
-
-    executeD100Roll(null, target, false, weaponObj, { powerName, warpGain });
-
-    if (window.innerWidth <= 780) setMobileTab("roll");
-  }
-
-  function purgeWarpCharge(amount) {
-    character.warpCur = Math.max(0, (character.warpCur || 0) - amount);
-    document.getElementById("warpCur").value = character.warpCur;
-    saveSheet();
-  }
-
-  function rollPerilsTable() {
-    const roller = document.getElementById("charName").value.trim() || "Acolyte";
-    const roll = rollD100Raw();
-    const peril = lookupPerils(roll);
-    pushToFeed({
-      type: "utility",
-      roller,
-      label: `Perils of the Warp: ${peril.title}`,
-      finalRoll: roll,
-      detail: peril.desc,
-      secret: gmMode && document.getElementById("secretRollCheck").checked,
-      timestamp: Date.now()
-    });
-  }
-
-  // ==========================================
-  // 4. IMPERIUM MALEDICTUM DICE MECHANICS
+  // 5. IMPERIUM MALEDICTUM DICE MECHANICS
   // ==========================================
   function setRollMode(mode) {
     rollMode = mode;
@@ -1750,7 +1791,7 @@
     document.getElementById("testLabel").value = label;
     document.getElementById("targetInput").value = target;
     if (autoRoll) {
-      executeD100Roll(null, target, false, null, isPsychic ? { powerName: label, warpGain: 1 } : null);
+      executeD100Roll(null, target, false, null, isPsychic ? { powerName: label, warpGain: 1, notes: "" } : null);
       if (window.innerWidth <= 780) setMobileTab("roll");
     }
   }
@@ -1871,12 +1912,14 @@
           roll: perilEntry.roll,
           title: perilEntry.title,
           desc: perilEntry.desc,
+          notes: psychicData.notes || "",
           warpCur: character.warpCur,
           warpMax: character.warpMax
         };
       } else {
         perilsSummary = {
           safe: true,
+          notes: psychicData.notes || "",
           warpCur: character.warpCur,
           warpMax: character.warpMax
         };
@@ -1978,7 +2021,7 @@
   }
 
   // ==========================================
-  // 5. FIREBASE ROOM SYNC (ROLLS, CLOCKS, INIT)
+  // 6. FIREBASE ROOM SYNC (ROLLS, CLOCKS, INIT)
   // ==========================================
   function joinRoom() {
     const input = document.getElementById("roomInput").value.trim().toLowerCase().replace(/[^a-z0-9-_]/g, "");
@@ -2110,7 +2153,7 @@
           if (item.perils.safe) {
             perilsBannerHtml = `
               <div class="perils-banner" style="padding:3px 8px; font-size:0.82rem;">
-                ✦ <strong>Warp Charge:</strong> ${item.perils.warpCur} / ${item.perils.warpMax} (Veil Stable)
+                ✦ <strong>Warp Charge:</strong> ${item.perils.warpCur} / ${item.perils.warpMax} (Veil Stable)${item.perils.notes ? ` • <em>${escapeHtml(item.perils.notes)}</em>` : ""}
               </div>
             `;
           } else {
@@ -2118,6 +2161,7 @@
               <div class="perils-banner">
                 <div><strong>⚠ PERILS OF THE WARP [${item.perils.roll}]: ${escapeHtml(item.perils.title)}</strong></div>
                 <div style="font-size:0.82rem; margin-top:2px;">Trigger: ${escapeHtml(item.perils.trigger)} • ${escapeHtml(item.perils.desc)}</div>
+                ${item.perils.notes ? `<div style="font-size:0.8rem; margin-top:2px; opacity:0.85;">Power Effect: ${escapeHtml(item.perils.notes)}</div>` : ""}
               </div>
             `;
           }
@@ -2152,7 +2196,7 @@
   }
 
   // ==========================================
-  // 6. SHARED TRACKERS (SUPERIORITY, CLOCKS, INIT)
+  // 7. SHARED TRACKERS (SUPERIORITY, CLOCKS, INIT)
   // ==========================================
   function adjustSuperiority(delta) {
     if (!roomRef) return;
@@ -2311,7 +2355,7 @@
   }
 
   // ==========================================
-  // 7. GM MODE & MOBILE TABS
+  // 8. GM MODE & MOBILE TABS
   // ==========================================
   function toggleGmMode() {
     gmMode = !gmMode;
