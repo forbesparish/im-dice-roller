@@ -689,7 +689,7 @@
 
     .power-row {
       display: grid;
-      grid-template-columns: 1.8fr 74px 74px 2.2fr auto auto;
+      grid-template-columns: 1.7fr 68px 68px 68px 2fr auto auto;
       gap: 6px;
       align-items: center;
       background: rgba(76, 29, 149, 0.08);
@@ -1019,7 +1019,7 @@
     <!-- Psychic Mastery & Powers Section -->
     <div class="armoury-section">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
-        <label style="margin:0; color:var(--warp);">✦ Psychic Powers & Immaterium Manifestation (Name • Warp Rating • Base Dmg • Notes)</label>
+        <label style="margin:0; color:var(--warp);">✦ Psychic Powers & Immaterium Manifestation (Name • Warp • Dmg • Roll Mod • Notes)</label>
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
           <button class="btn-sm btn-parchment" onclick="addPower()">+ Add Power</button>
           <button class="btn-sm btn-parchment" onclick="purgeWarpCharge(1)">Purge -1 Warp</button>
@@ -1490,16 +1490,19 @@
       return;
     }
 
-    const psychicTarget = getSkillTotal("Psychic Mastery");
+    const basePsychicTarget = getSkillTotal("Psychic Mastery");
     character.powers.forEach((pw, idx) => {
+      const modVal = parseInt(pw.mod) || 0;
+      const adjustedTarget = basePsychicTarget + modVal;
       const row = document.createElement("div");
       row.className = "power-row";
       row.innerHTML = `
         <input type="text" value="${escapeHtml(pw.name)}" placeholder="Power Name" title="Psychic Power Name" onchange="updatePower(${idx}, 'name', this.value)" />
         <input type="number" value="${pw.warp ?? 1}" min="0" max="10" title="Warp Rating (+Charge)" placeholder="Warp" onchange="updatePower(${idx}, 'warp', parseInt(this.value)||0)" />
         <input type="number" value="${pw.dmg ?? 0}" min="0" title="Base Damage (0 if utility)" placeholder="Dmg" onchange="updatePower(${idx}, 'dmg', parseInt(this.value)||0)" />
+        <input type="number" value="${modVal}" step="5" title="Power Roll Modifier (+/-)" placeholder="Mod" onchange="updatePower(${idx}, 'mod', parseInt(this.value)||0)" />
         <input type="text" value="${escapeHtml(pw.notes || '')}" placeholder="Range, Duration, Effect notes..." title="Power Notes" onchange="updatePower(${idx}, 'notes', this.value)" />
-        <button class="btn-warp btn-sm" title="Cast via Psychic Mastery (${psychicTarget}) + Auto-Perils" onclick="castPower(${idx})">✦ Cast (${psychicTarget})</button>
+        <button class="btn-warp btn-sm" title="Cast via Psychic Mastery (${basePsychicTarget} ${modVal >= 0 ? '+' : ''}${modVal}) + Auto-Perils" onclick="castPower(${idx})">✦ Cast (${adjustedTarget})</button>
         <button class="btn-sm" title="Remove Power" onclick="removePower(${idx})">×</button>
       `;
       list.appendChild(row);
@@ -1507,9 +1510,15 @@
   }
 
   function addPower() {
-    character.powers.push({ name: "New Psychic Power", warp: 1, dmg: 0, notes: "" });
+    character.powers.push({ name: "New Psychic Power", warp: 1, dmg: 0, mod: 0, notes: "" });
     saveSheet();
     renderPowers();
+  }
+
+  function updatePower(idx, field, val) {
+    character.powers[idx][field] = val;
+    saveSheet();
+    if (field === "name" || field === "warp" || field === "dmg" || field === "mod") renderPowers();
   }
 
   function updatePower(idx, field, val) {
@@ -1530,9 +1539,11 @@
     const powerName = (pw.name || "").trim() || "Psychic Manifestation";
     const warpGain = Math.max(0, parseInt(pw.warp) || 0);
     const baseDmg = parseInt(pw.dmg) || 0;
-    const target = getSkillTotal("Psychic Mastery");
+    const powerMod = parseInt(pw.mod) || 0;
+    const target = getSkillTotal("Psychic Mastery") + powerMod;
+    const modTag = powerMod !== 0 ? ` [${powerMod > 0 ? '+' : ''}${powerMod}]` : "";
 
-    document.getElementById("testLabel").value = `${powerName} (Psychic Mastery)`;
+    document.getElementById("testLabel").value = `${powerName}${modTag} (Psychic Mastery)`;
     document.getElementById("targetInput").value = target;
 
     const weaponObj = baseDmg > 0 ? {
