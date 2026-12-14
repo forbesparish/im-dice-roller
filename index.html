@@ -1020,9 +1020,12 @@
     <div class="armoury-section">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
         <label style="margin:0; color:var(--warp);">✦ Psychic Powers & Immaterium Manifestation (Name • Warp • Dmg • Roll Mod • Notes)</label>
-        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
           <button class="btn-sm btn-parchment" onclick="addPower()">+ Add Power</button>
-          <button class="btn-sm btn-parchment" onclick="purgeWarpCharge(1)">Purge -1 Warp</button>
+          <span style="display:inline-flex; align-items:center; gap:4px; background:rgba(76,29,149,0.12); padding:2px 6px; border-radius:3px; border:1px solid var(--warp);">
+            <input type="number" id="purgeAmount" value="1" min="1" max="20" title="Warp Charge to Purge" style="width:46px; padding:2px 4px; text-align:center; font-size:0.82rem;" />
+            <button class="btn-sm btn-warp" onclick="purgeWarpCharge()">Purge Warp</button>
+          </span>
           <button class="btn-sm btn-parchment" onclick="rollPerilsTable()">Manual Perils d100</button>
         </div>
       </div>
@@ -1332,20 +1335,186 @@
   ];
 
   const DEFAULT_POWERS = [
-    { name: "Smite / Telekinetic Bolt", warp: 2, dmg: 6, notes: "Medium Range • Force" }
+    { name: "Smite / Telekinetic Bolt", warp: 2, dmg: 6, mod: 0, notes: "Medium Range • Force" }
+  ];
+
+  const PSYCHIC_PHENOMENA = [
+    {
+      min: 11, max: 35,
+      title: "Hoarfrost",
+      desc: "The area is covered with a thin layer of frost. Breath fogs in the air, and an unnatural chill infiltrates past even the thickest clothing and armour.",
+      lingering: "The effect becomes permanent. The area can be heated temporarily by a huge expenditure of heat and energy, but eventually entropy and the chill of the grave reclaims it."
+    },
+    {
+      min: 36, max: 39,
+      title: "Banshee Howl",
+      desc: "Loud screeching fills the area, periodically making it impossible to hear other sounds.",
+      lingering: "Deafening screeches occur daily. The voice seems familiar to all who hear it."
+    },
+    {
+      min: 40, max: 42,
+      title: "Bloody Tears",
+      desc: "Images such as pictures, icons and statues in the area appear to weep blood.",
+      lingering: "The weeping becomes permanent. Any who drink the viscous blood dream of terrible portents."
+    },
+    {
+      min: 43, max: 45,
+      title: "Breath Leech",
+      desc: "The air is sucked from the lungs of everyone present. Characters in your Zone must succeed at an Endurance Test or become Stunned.",
+      lingering: "The air becomes permanently stale and difficult to breathe. The Zone gains the Extreme Trait."
+    },
+    {
+      min: 46, max: 48,
+      title: "Dark Foreboding",
+      desc: "A whispering breeze fills the area, giving those nearby a feeling of nameless dread.",
+      lingering: "The area becomes permanently unsettling. The Zone gains the Forbidding Trait."
+    },
+    {
+      min: 49, max: 51,
+      title: "Distorted Reflection",
+      desc: "Reflective surfaces in the area distort whatever they reflect, showing a twisted and disturbing version of reality.",
+      lingering: "Surfaces in the area never quite reflect what is truly present. Individuals may draw unholy inspiration from the strange images they perceive."
+    },
+    {
+      min: 55, max: 57,
+      title: "Falling Upwards",
+      desc: "Gravity reverses for a few seconds. Characters in your Zone must succeed at an Acrobatics Test or suffer a Short Range fall.",
+      lingering: "Gravity permanently shifts in the area, but not predictably. The Zone gains either the High Gravity or Zero Gravity Trait, which may alternate from time to time."
+    },
+    {
+      min: 58, max: 60,
+      title: "Grave Chill",
+      desc: "Nearby surfaces become cold to the touch, and breath fogs in the air.",
+      lingering: "The area remains frigid in spite of attempts to warm it. The Zone gains the Extreme Trait."
+    },
+    {
+      min: 64, max: 66,
+      title: "Memory Worm",
+      desc: "Everyone in the area finds it difficult to recall minor things such as people’s names or what time it is.",
+      lingering: "The area becomes a permanent place of forgetfulness. It is difficult to recall most facts when in the area, and spending more than an hour there causes someone to forget something substantial."
+    },
+    {
+      min: 67, max: 69,
+      title: "Mounting Paranoia",
+      desc: "Everyone in the area has the sudden unshakeable sensation that they are being watched.",
+      lingering: "The area becomes mired in a permanent aura of mistrust and paranoia. Anyone spending more than an hour in the area begins to suspect everyone around them of malign intent."
+    },
+    {
+      min: 73, max: 75,
+      title: "Rot and Decay",
+      desc: "Any perishable goods in the area become stale and unpalatable, and insects and small animals nearby quickly perish.",
+      lingering: "The area gains a permanent faint smell of lingering rot. Living plants, small creatures, and foodstuffs all perish or decay here in hours, and new diseases crop up frequently in the surrounding area."
+    },
+    {
+      min: 81, max: 85,
+      title: "Veil of Darkness",
+      desc: "All light sources dim substantially, causing the Zone to become Shadowy.",
+      lingering: "The effect becomes permanent."
+    },
+    {
+      min: 86, max: 90,
+      title: "Warp Echoes",
+      desc: "Everyone in the Zone hears echoing voices and sounds from past events and things yet to be. Characters who hear this bewildering cacophony must succeed at a Discipline Test or be Stunned.",
+      lingering: "Whispering and distant voices haunt the Zone forever. They may mislead or inform listeners."
+    }
   ];
 
   const PERILS_OF_THE_WARP = [
-    { max: 10, title: "Hoarfrost & Corpse-Chill", desc: "Temperature plummets within 10m; glass frosts over and everyone within Short range suffers -10 to Dexterity tests for 1 round." },
-    { max: 20, title: "Vox-Static & Screaming Spirits", desc: "All vox-beads and auspex units screech with ghostly binharic wails; verbal communication is impossible for 1 round." },
-    { max: 30, title: "Blood-Tears & Nosebleed", desc: "The psyker weeps crimson blood, suffering 1 Wound (ignoring Armour) and Disadvantage on Perception tests until wiped clean." },
-    { max: 40, title: "Gravity Flicker", desc: "Loose objects hover briefly before slamming down; the psyker and anyone within Immediate range must pass a Reflexes test or fall Prone." },
-    { max: 50, title: "Warp-Flame Surge", desc: "Witchfire erupts across the psyker's limbs; they take 1d5 Wounds (ignoring Armour) and any flammable gear catches alight." },
-    { max: 60, title: "Psychic Backlash", desc: "Feedback sears the psyker's mind; they are Stunned for 1 round and lose 1d5 Warp Charge as energy violently vents." },
-    { max: 70, title: "Unbidden Whispers", desc: "Maddening daemonic voices flood nearby minds; all creatures within Medium range must pass a Discipline test or become Frightened." },
-    { max: 80, title: "Veil Tear & Shadow Manifestation", desc: "Shadows twist into grasping claws; the psyker suffers 1 Corruption point and takes 1d10 Wounds ignoring Armour." },
-    { max: 90, title: "Aetheric Detonation", desc: "A shockwave of raw warp-force blasts outward; everyone within Short range takes 1d10+3 Damage and is thrown Prone." },
-    { max: 100, title: "DAEMONIC INCURSION", desc: "The Veil ruptures! The psyker gains 1d5 Corruption points, suffers an immediate Critical Wound, and draws the attention of a Warp entity!" }
+    {
+      min: 11, max: 40, sev: 1,
+      title: "Rattled",
+      desc: "You catch a glimpse of something in the Warp that sends shivers down your spine. Gain the Rattled Condition."
+    },
+    {
+      min: 41, max: 45, sev: 1,
+      title: "Gritted Teeth",
+      desc: "The power surges through you, and you suffer 3 Wounds."
+    },
+    {
+      min: 46, max: 50, sev: 1,
+      title: "Psychic Discharge",
+      desc: "Any powered devices on your person, such as lasgun clips, dataslates, and vox-casters immediately lose their charge. You must recharge or repair these before they can be used again."
+    },
+    {
+      min: 51, max: 55, sev: 1,
+      title: "Warplight Cascade",
+      desc: "Power gushes from you in arcs of iridescent light. All other characters within Short Range suffer a hit that deals 1d10+6 Damage. Targets may Evade this hit as if it were a Ranged Attack with 1 SL."
+    },
+    {
+      min: 56, max: 60, sev: 2,
+      title: "Backlash",
+      desc: "A violent burst of energy from the warp smashes your mind and you are sent reeling. You are Stunned."
+    },
+    {
+      min: 61, max: 65, sev: 2,
+      title: "Stolen Tongue",
+      desc: "The capricious whims of the warp rob you of the ability to speak for 1d10 hours."
+    },
+    {
+      min: 66, max: 70, sev: 2,
+      title: "Photosensitivity",
+      desc: "For 1d10 hours you become incredibly sensitive to light. You can see easily in almost pitch darkness. You do not suffer the effects of Dark or Dimly Lit Shadowy environments, but you are Blinded while in Zones without those Traits exposed to Bright light."
+    },
+    {
+      min: 71, max: 75, sev: 2,
+      title: "Feature Creep",
+      desc: "Some element of your appearance — your eye or hair colour, your height, or your gait, changes subtly and permanently. The details of this are up to the GM."
+    },
+    {
+      min: 76, max: 80, sev: 2,
+      title: "Gibbering Wreck",
+      desc: "You scream in pain as terrible insights from the Warp twist your mind. You are Stunned and exposed to a source of moderate Corruption."
+    },
+    {
+      min: 81, max: 85, sev: 2,
+      title: "Soul Sear",
+      desc: "Warp power courses through your body, leaving a permanent scar on your soul. For the next 1d10 hours you may not use any Psychic powers."
+    },
+    {
+      min: 86, max: 90, sev: 2,
+      title: "Locked In",
+      desc: "Warp energy floods your body, making it almost impossible to control. You are Restrained by an invisible force with Strength 50 for 1d10 rounds."
+    },
+    {
+      min: 91, max: 95, sev: 3,
+      title: "Concussive Blast",
+      desc: "With an explosive crack of power you are rendered Unconscious. All characters in Short Range must succeed at a Fortitude Test or be Stunned."
+    },
+    {
+      min: 96, max: 100, sev: 3,
+      title: "Blood Rain",
+      desc: "An unnatural psychic storm erupts, covering your Zone with a downpour of blood. In addition to this distressing effect, all Psychic Powers have their Warp Charge rating doubled if used inside this area."
+    },
+    {
+      min: 101, max: 105, sev: 3,
+      title: "Timeslip",
+      desc: "Time flows oddly around you, and you are flung 1d10 rounds into the future. From everyone else’s point of view you simply disappear for 1d10 rounds."
+    },
+    {
+      min: 106, max: 110, sev: 3,
+      title: "Daemonic Emergence",
+      desc: "A Daemon tears its way out of the Warp and emerges within Short Range of you. Roll a d10 to determine what kind of Daemon appears: 1-3, a Plaguebearer (page 352), 4-6, a Bloodletter (page 351), 7-8 a Daemonette (page 352), or a Pink Horror (page 353) appears."
+    },
+    {
+      min: 111, max: 140, sev: 3,
+      title: "Cataclysmic Blast",
+      desc: "Power erupts forth from you in great arcs of coruscating energy. You and all other characters within Short Range suffer a hit that deals 3d10 Energy Damage. Additionally, all of your gear is destroyed on the spot, leaving you standing in a smoking crater."
+    },
+    {
+      min: 141, max: 150, sev: 5,
+      title: "Mass Possession",
+      desc: "You scream in an unnatural, heretical tongue as Daemonic entities attempt to use you as a bridge to enter the material universe. Roll a d10 at the beginning of each of your Turns — on a roll of 8 or more the effect ends. While the effect is in progress, you cannot Move and must spend your Action attempting to hold back the Daemonic horde. You are a source of moderate Corruption while this effect persists."
+    },
+    {
+      min: 151, max: 170, sev: 10,
+      title: "Daemonhost",
+      desc: "You must immediately pass a Very Hard (–30) Discipline Test or be possessed by a Daemon. The details of this remain up to the GM, but it is almost certain that the being will attack all those around it regardless of their relationship to you. While you are most likely effectively dead, destruction of the Daemonhost may free your soul, if not save your life."
+    },
+    {
+      min: 171, max: 999, sev: 5,
+      title: "Eye of Terror",
+      desc: "A substantial gate to the Immaterium opens, and something truly terrible emerges. The nature of this remains up to the GM, but a Greater Daemon stepping through or an ancient Space Hulk appearing in orbit would be appropriate."
+    }
   ];
 
   let character = {
@@ -1480,7 +1649,7 @@
   }
 
   // ==========================================
-  // 3. PSYCHIC POWERS CRUD & CASTING
+  // 3. PSYCHIC POWERS, PHENOMENA & PERILS
   // ==========================================
   function renderPowers() {
     const list = document.getElementById("powersList");
@@ -1502,7 +1671,7 @@
         <input type="number" value="${pw.dmg ?? 0}" min="0" title="Base Damage (0 if utility)" placeholder="Dmg" onchange="updatePower(${idx}, 'dmg', parseInt(this.value)||0)" />
         <input type="number" value="${modVal}" step="5" title="Power Roll Modifier (+/-)" placeholder="Mod" onchange="updatePower(${idx}, 'mod', parseInt(this.value)||0)" />
         <input type="text" value="${escapeHtml(pw.notes || '')}" placeholder="Range, Duration, Effect notes..." title="Power Notes" onchange="updatePower(${idx}, 'notes', this.value)" />
-        <button class="btn-warp btn-sm" title="Cast via Psychic Mastery (${basePsychicTarget} ${modVal >= 0 ? '+' : ''}${modVal}) + Auto-Perils" onclick="castPower(${idx})">✦ Cast (${adjustedTarget})</button>
+        <button class="btn-warp btn-sm" title="Cast via Psychic Mastery (${basePsychicTarget} ${modVal >= 0 ? '+' : ''}${modVal})" onclick="castPower(${idx})">✦ Cast (${adjustedTarget})</button>
         <button class="btn-sm" title="Remove Power" onclick="removePower(${idx})">×</button>
       `;
       list.appendChild(row);
@@ -1519,12 +1688,6 @@
     character.powers[idx][field] = val;
     saveSheet();
     if (field === "name" || field === "warp" || field === "dmg" || field === "mod") renderPowers();
-  }
-
-  function updatePower(idx, field, val) {
-    character.powers[idx][field] = val;
-    saveSheet();
-    if (field === "name" || field === "warp" || field === "dmg") renderPowers();
   }
 
   function removePower(idx) {
@@ -1562,15 +1725,91 @@
     if (window.innerWidth <= 780) setMobileTab("roll");
   }
 
-  function lookupPerils(roll) {
-    const entry = PERILS_OF_THE_WARP.find(p => roll <= p.max) || PERILS_OF_THE_WARP[PERILS_OF_THE_WARP.length - 1];
-    return { roll, title: entry.title, desc: entry.desc };
+  function lookupPerils(totalRoll) {
+    let entry = PERILS_OF_THE_WARP.find(p => totalRoll >= p.min && totalRoll <= p.max);
+    if (!entry) {
+      entry = PERILS_OF_THE_WARP[0]; // Falls back to 11–40 Rattled if <= 10
+    }
+    return {
+      roll: totalRoll,
+      sev: entry.sev,
+      title: entry.title,
+      desc: entry.desc
+    };
   }
 
-  function purgeWarpCharge(amount) {
-    character.warpCur = Math.max(0, (character.warpCur || 0) - amount);
+  function lookupPhenomena(totalRoll) {
+    // 106+: Perils of the Warp
+    if (totalRoll >= 106) {
+      const perilRoll = rollD100Raw();
+      const peril = lookupPerils(perilRoll);
+      return {
+        title: `PERILS OF THE WARP [${perilRoll} • Sev ${peril.sev}]: ${peril.title}`,
+        detail: `Rolled 106+ on Psychic Phenomena — triggering Perils of the Warp! ${peril.desc}`
+      };
+    }
+
+    // 101-105: Psychic Breakthrough (roll again, rerolling 91+, apply both standard & Lingering)
+    if (totalRoll >= 101) {
+      let subRoll = rollD100Raw();
+      while (subRoll >= 91) {
+        subRoll = rollD100Raw();
+      }
+      const sub = lookupPhenomena(subRoll);
+      return {
+        title: `Psychic Breakthrough → ${sub.title} (Re-roll ${subRoll})`,
+        detail: `${sub.rawDesc} | LINGERING (ACTIVE): ${sub.rawLingering}`,
+        rawDesc: sub.rawDesc,
+        rawLingering: sub.rawLingering
+      };
+    }
+
+    // Find matching band or nearest lower band (and Hoarfrost if <= 10)
+    let entry = PSYCHIC_PHENOMENA.find(p => totalRoll >= p.min && totalRoll <= p.max);
+    if (!entry) {
+      const lower = PSYCHIC_PHENOMENA.filter(p => p.min <= totalRoll);
+      entry = lower.length ? lower[lower.length - 1] : PSYCHIC_PHENOMENA[0];
+    }
+
+    return {
+      title: entry.title,
+      detail: `${entry.desc} (Lingering: ${entry.lingering})`,
+      rawDesc: entry.desc,
+      rawLingering: entry.lingering
+    };
+  }
+
+  function purgeWarpCharge() {
+    const current = character.warpCur || 0;
+    if (current <= 0) {
+      alert("You have 0 Warp Charge to purge.");
+      return;
+    }
+
+    const requested = Math.max(1, parseInt(document.getElementById("purgeAmount")?.value) || 1);
+    const purged = Math.min(current, requested);
+
+    character.warpCur = current - purged;
     document.getElementById("warpCur").value = character.warpCur;
     saveSheet();
+
+    const rawRoll = rollD100Raw();
+    const mod = purged * 10;
+    const total = rawRoll + mod;
+    const phenom = lookupPhenomena(total);
+    const roller = document.getElementById("charName").value.trim() || "Acolyte";
+
+    pushToFeed({
+      type: "utility",
+      roller,
+      label: `Warp Purge (-${purged} Charge • d100 [${rawRoll}] + ${mod}) → ${phenom.title}`,
+      finalRoll: total,
+      detail: `${phenom.detail} [Remaining Warp: ${character.warpCur}/${character.warpMax}]`,
+      secret: gmMode && document.getElementById("secretRollCheck").checked,
+      timestamp: Date.now()
+    });
+
+    if (window.innerWidth <= 780) setMobileTab("roll");
   }
 
   function rollPerilsTable() {
@@ -1580,7 +1819,7 @@
     pushToFeed({
       type: "utility",
       roller,
-      label: `Perils of the Warp: ${peril.title}`,
+      label: `Perils of the Warp [Sev ${peril.sev}]: ${peril.title}`,
       finalRoll: roll,
       detail: peril.desc,
       secret: gmMode && document.getElementById("secretRollCheck").checked,
@@ -1906,23 +2145,37 @@
 
     let perilsSummary = null;
     if (psychicData && !customLabel) {
-      character.warpCur = (character.warpCur || 0) + (psychicData.warpGain || 0);
+      let actualWarpGain = psychicData.warpGain || 0;
+      let gainReason = "";
+
+      if (res.critType === "CRITICAL SUCCESS") {
+        actualWarpGain = 1;
+        gainReason = "Crit (+1 Warp)";
+      } else if (res.critType === "FUMBLE") {
+        actualWarpGain = Math.abs(res.sl) * 2;
+        gainReason = `Fumble (2 × ${Math.abs(res.sl)} SL = +${actualWarpGain} Warp)`;
+      } else {
+        gainReason = `+${actualWarpGain} Warp`;
+      }
+
+      character.warpCur = (character.warpCur || 0) + actualWarpGain;
       document.getElementById("warpCur").value = character.warpCur;
       saveSheet();
 
-      const overcharged = character.warpCur > character.warpMax;
-      if (res.isDoubles || overcharged) {
-        const perilRoll = rollD100Raw();
-        const perilEntry = lookupPerils(perilRoll);
+      const overcharge = character.warpCur - character.warpMax;
+      if (overcharge > 0) {
+        const rawPerilRoll = rollD100Raw();
+        const perilMod = overcharge * 10;
+        const totalPerilRoll = rawPerilRoll + perilMod;
+        const perilEntry = lookupPerils(totalPerilRoll);
+
         perilsSummary = {
-          trigger: res.isDoubles && overcharged
-            ? `Doubles (${res.finalRoll}) + Warp Overcharge (${character.warpCur}/${character.warpMax})`
-            : res.isDoubles
-              ? `Doubles Rolled (${res.finalRoll})`
-              : `Warp Threshold Exceeded (${character.warpCur}/${character.warpMax})`,
-          roll: perilEntry.roll,
+          trigger: `Warp Threshold Exceeded (${character.warpCur}/${character.warpMax} • +${overcharge} Overcharge → d100 [${rawPerilRoll}] + ${perilMod})`,
+          roll: totalPerilRoll,
+          sev: perilEntry.sev,
           title: perilEntry.title,
           desc: perilEntry.desc,
+          gainReason,
           notes: psychicData.notes || "",
           warpCur: character.warpCur,
           warpMax: character.warpMax
@@ -1930,6 +2183,7 @@
       } else {
         perilsSummary = {
           safe: true,
+          gainReason,
           notes: psychicData.notes || "",
           warpCur: character.warpCur,
           warpMax: character.warpMax
@@ -2161,17 +2415,19 @@
         }
 
         if (item.perils) {
+          const gainTag = item.perils.gainReason ? ` [${escapeHtml(item.perils.gainReason)}]` : "";
+          const sevTag = item.perils.sev ? ` • Sev ${item.perils.sev}` : "";
           if (item.perils.safe) {
             perilsBannerHtml = `
               <div class="perils-banner" style="padding:3px 8px; font-size:0.82rem;">
-                ✦ <strong>Warp Charge:</strong> ${item.perils.warpCur} / ${item.perils.warpMax} (Veil Stable)${item.perils.notes ? ` • <em>${escapeHtml(item.perils.notes)}</em>` : ""}
+                ✦ <strong>Warp Charge:</strong> ${item.perils.warpCur} / ${item.perils.warpMax}${gainTag} (Veil Stable)${item.perils.notes ? ` • <em>${escapeHtml(item.perils.notes)}</em>` : ""}
               </div>
             `;
           } else {
             perilsBannerHtml = `
               <div class="perils-banner">
-                <div><strong>⚠ PERILS OF THE WARP [${item.perils.roll}]: ${escapeHtml(item.perils.title)}</strong></div>
-                <div style="font-size:0.82rem; margin-top:2px;">Trigger: ${escapeHtml(item.perils.trigger)} • ${escapeHtml(item.perils.desc)}</div>
+                <div><strong>⚠ PERILS OF THE WARP [${item.perils.roll}${sevTag}]: ${escapeHtml(item.perils.title)}</strong></div>
+                <div style="font-size:0.82rem; margin-top:2px;">${escapeHtml(item.perils.trigger)}${gainTag} • ${escapeHtml(item.perils.desc)}</div>
                 ${item.perils.notes ? `<div style="font-size:0.8rem; margin-top:2px; opacity:0.85;">Power Effect: ${escapeHtml(item.perils.notes)}</div>` : ""}
               </div>
             `;
