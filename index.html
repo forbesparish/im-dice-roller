@@ -1630,14 +1630,16 @@
       const base = character.stats[sk.char] || 30;
       const total = base + (parseInt(sk.adv) || 0);
       const isPsychic = sk.name.toLowerCase().includes("psychic");
+      const isCustom = idx >= DEFAULT_SKILLS.length;
       const row = document.createElement("div");
       row.className = "skill-row";
       row.innerHTML = `
-        <button class="btn-parchment skill-roll-btn" onclick="prepRoll('${sk.name} (${sk.char})', ${total}, true, ${isPsychic})">
-          ${sk.name} <span style="opacity:0.7;">(${sk.char})</span>
+        <button class="btn-parchment skill-roll-btn" onclick="prepRoll('${escapeHtml(sk.name)} (${sk.char})', ${total}, true, ${isPsychic})">
+          ${escapeHtml(sk.name)} <span style="opacity:0.7;">(${sk.char})</span>
         </button>
         <input type="number" value="${sk.adv}" step="5" title="Skill Advances" onchange="updateSkillAdv(${idx}, this.value)" />
         <span class="skill-total">${total}</span>
+        ${isCustom ? `<button class="btn-sm" style="padding:1px 5px;" title="Remove Specialisation" onclick="removeSkill(${idx})">×</button>` : ""}
       `;
       skillsGrid.appendChild(row);
     });
@@ -1993,6 +1995,13 @@
     const validChar = CHARACTERISTICS.find(c => c.key.toLowerCase() === charKey.toLowerCase())?.key || "Int";
     const adv = parseInt(prompt("Skill Advances (+5, +10, etc.):", "5")) || 0;
     character.skills.push({ name: name.trim(), char: validChar, adv });
+    saveSheet();
+    renderSheet();
+  }
+  
+  function removeSkill(idx) {
+    if (idx < DEFAULT_SKILLS.length) return;
+    character.skills.splice(idx, 1);
     saveSheet();
     renderSheet();
   }
